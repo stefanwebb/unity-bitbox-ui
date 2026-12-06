@@ -89,6 +89,7 @@ MonoBehaviour:
   fillColor: {r: 0.078431375, g: 0.09411765, b: 0.18039216, a: 1}
   padding: 3
   cutCorners: 0
+  cornerRadius: 0
   shadow: 0
   shadowOffset: {x: 2, y: 2}
   shadowColor: {r: 0, g: 0, b: 0, a: 0.5}
@@ -115,7 +116,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BitboxUI::BitboxUI.PixelAutoHeight
   text: {fileID: 0}
-  minLines: 2
+  minLines: 1
   maxLines: 0
 --- !u!114 &8424237383594700212
 MonoBehaviour:

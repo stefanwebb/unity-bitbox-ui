@@ -4,6 +4,14 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-05
+
+### Fixed
+- Dialogs no longer show an empty line under short messages. The Dialog prefab's Min Lines is now 1
+  (it was 2), so it and everything built on it (the Notice prefab and the Dialog Styles sample's
+  variants) fit one-line messages exactly. The RPG Text Box keeps its 3-line minimum, like a classic
+  RPG text box. Scenes that override Min Lines on these prefabs keep their own value.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added
