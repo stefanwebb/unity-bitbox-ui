@@ -4,6 +4,13 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] - 2026-12-05
+
+### Fixed
+- The Dialog prefab and the Dialog Styles sample's Midnight variant now store the one-line height that
+  1.0.1's Min Lines change gives them, so a newly added dialog matches its text in the Scene view
+  straight away instead of showing an extra line until it refits.
+
 ## [1.0.1] - 2026-12-05
 
 ### Fixed

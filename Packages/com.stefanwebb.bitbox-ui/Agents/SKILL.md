@@ -6,7 +6,7 @@ description: Use when building or changing pixel-art UI in a Unity project that 
 # Bitbox UI
 
 Crisp pixel-art UI for Unity 6, built on uGUI and TextMeshPro. Runtime code is in the `BitboxUI`
-namespace and Editor code is in `BitboxUI.Editor`. Written for Bitbox UI 1.0.1. Full docs:
+namespace and Editor code is in `BitboxUI.Editor`. Written for Bitbox UI 1.0.2. Full docs:
 https://bitbox-ui.mintlify.site/
 
 ## Setup checklist

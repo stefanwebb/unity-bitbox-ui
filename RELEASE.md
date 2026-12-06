@@ -1,5 +1,4 @@
 ### Fixed
-- Dialogs no longer show an empty line under short messages. The Dialog prefab's Min Lines is now 1
-  (it was 2), so it and everything built on it (the Notice prefab and the Dialog Styles sample's
-  variants) fit one-line messages exactly. The RPG Text Box keeps its 3-line minimum, like a classic
-  RPG text box. Scenes that override Min Lines on these prefabs keep their own value.
+- The Dialog prefab and the Dialog Styles sample's Midnight variant now store the one-line height that
+  1.0.1's Min Lines change gives them, so a newly added dialog matches its text in the Scene view
+  straight away instead of showing an extra line until it refits.

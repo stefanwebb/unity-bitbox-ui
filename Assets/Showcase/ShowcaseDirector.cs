@@ -40,8 +40,8 @@ public class ShowcaseDirector : MonoBehaviour
     {
         ground.SetActive(false);
         adventurer.gameObject.SetActive(false);
-        yield return new WaitForSeconds(0.6f);
-        yield return Intro();
+        yield return Thumbnail();
+        yield return new WaitForSeconds(0.2f);
         yield return Docking();
         yield return Styles();
         yield return Streaming();
@@ -79,23 +79,52 @@ public class ShowcaseDirector : MonoBehaviour
         return text;
     }
 
-    IEnumerator Intro()
+    /// <summary>
+    /// The first frame, fully shown from frame one so platforms that preview the first frame get a good
+    /// thumbnail: title, tagline, three styled dialogs and speech above the adventurer, all real.
+    /// </summary>
+    IEnumerator Thumbnail()
     {
-        var box = TitleCard("Title", -24);
-        var anim = box.gameObject.AddComponent<PixelBoxAnimator>();
-        var tw = box.gameObject.AddComponent<PixelTypewriter>();
-        tw.CharactersPerSecond = 14;
-        tw.Play("Bitbox UI", 0.3f);
-        yield return new WaitForSeconds(1.4f);
-        var tagline = Caption("Tagline", 42, Gold, 2);
-        var ttw = tagline.gameObject.AddComponent<PixelTypewriter>();
-        ttw.CharactersPerSecond = 32;
-        ttw.Play("Crisp pixel-art UI for Unity");
-        yield return new WaitForSeconds(2.4f);
-        anim.Hide();
-        Destroy(tagline.gameObject);
-        yield return new WaitForSeconds(0.5f);
-        Destroy(box.gameObject);
+        var title = canvas.CreateText("Bitbox UI", 0, 0, 0, 0, Cream, 5, TextAlignmentOptions.Top, Display, "ThumbTitle");
+        title.Place(HAlign.Center, VAlign.Top, 0, 4, 440, 62);
+        var tagline = canvas.CreateText("Crisp pixel-art UI for Unity", 0, 0, 0, 0, Gold, 2, TextAlignmentOptions.Top, Display, "ThumbTagline");
+        tagline.Place(HAlign.Center, VAlign.Top, 0, 64, 440, 26);
+
+        var left = ThumbnailDialog(stylePrefabs[3], HAlign.Left, "The stars are out over the old watchtower.");
+        var middle = ThumbnailDialog(stylePrefabs[0], HAlign.Center, "A cold wind sweeps the empty square.");
+        var right = ThumbnailDialog(stylePrefabs[1], HAlign.Right, "The map is torn, but the pass is clear.");
+
+        ground.SetActive(true);
+        adventurer.gameObject.SetActive(true);
+        Vector3 start = adventurer.position;
+        adventurer.position = new Vector3(0f, start.y, start.z);
+        var speech = canvas.CreateBox(HAlign.Center, VAlign.Bottom, 0, 0, 200, 0, 0, null, null, 1, Display, "ThumbSpeech");
+        speech.AddText("Speech that follows characters!", Yellow, 1, TextAlignmentOptions.Top);
+        speech.FitHeightToText(1);
+        var follow = speech.gameObject.AddComponent<PixelFollow>();
+        follow.Gap = 3;
+        follow.MaxWidth = 200;
+        follow.Follow(adventurer, new Vector3(0f, 1.5f, 0f));
+
+        yield return new WaitForSeconds(1.8f);
+        left.Close(); middle.Close(); right.Close();
+        Destroy(title.gameObject); Destroy(tagline.gameObject); Destroy(speech.gameObject);
+        adventurer.position = start;
+        ground.SetActive(false);
+        adventurer.gameObject.SetActive(false);
+        yield return new WaitForSeconds(0.6f);
+        Destroy(left.gameObject); Destroy(middle.gameObject); Destroy(right.gameObject);
+    }
+
+    /// <summary>A style prefab placed in a row of three (not docked), already fully shown.</summary>
+    PixelDialog ThumbnailDialog(GameObject prefab, HAlign h, string message)
+    {
+        var dialog = Spawn(prefab, prefab.name + " (thumbnail)");
+        dialog.GetComponent<PixelDock>().enabled = false;
+        dialog.GetComponent<PixelBox>().Place(h, VAlign.Top, h == HAlign.Center ? 0 : 10, 100, 146, 0);
+        dialog.Open(message);
+        if (dialog.TryGetComponent(out PixelBoxAnimator anim)) anim.SetShownImmediate(true);
+        return dialog;
     }
 
     IEnumerator Docking()

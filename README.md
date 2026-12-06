@@ -14,7 +14,7 @@ screen size. Built on uGUI and TextMeshPro for Unity 6.
 
 ## Demo
 
-A 53-second tour: dialogs docked to the top, middle and bottom of the screen, five styles made with
+A 51-second tour: dialogs docked to the top, middle and bottom of the screen, five styles made with
 no art, a reply streamed in from a language model, speech that follows a walking character, LucasArts
 style, text input and the documentation. Every frame is drawn by the package itself.
 

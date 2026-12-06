@@ -7,6 +7,7 @@ package-relative features.
 | File | What it is |
 |---|---|
 | `icon_160x160.png`, `card_420x280.png`, `cover_1950x1300.png` | Key images, built by `source/build_key_images.py` |
+| `thumbnail_1920x1080.png` | Video thumbnail: the announcement video's first frame |
 | `bitbox-ui-<version>.unitypackage` | The upload, built by `source/ast_export.cs` (not in git) |
 | `source/ast_list.cs` | Signs in and lists your Asset Store packages and drafts |
 | `source/ast_validate.cs` | Runs the Asset Store validator on the package |
@@ -31,6 +32,20 @@ not committed) in the open Editor with the Unity CLI. Each reads the version fro
    version of it), set it as a hybrid package, and fill in the listing below.
 6. Upload: `unity command script eval -- --code "$(cat AssetStore/source/ast_upload.cs)"`, then
    submit the draft for review on the Publisher Portal.
+
+## Announcement video
+
+Recorded from the dev-only Showcase scene (`Assets/Showcase/`): in Play mode, call
+`ShowcaseRecorder.StartRecording(System.IO.Path.GetFullPath("Recordings/bitbox-ui-announcement"))`, wait for
+`ShowcaseDirector.Finished`, then call `ShowcaseRecorder.StopRecording()`. The video opens on a fully drawn
+thumbnail (real dialogs, title and speech), so LinkedIn and X preview it. Export that frame as the thumbnail:
+
+```bash
+ffmpeg -y -i Recordings/bitbox-ui-announcement.mp4 -frames:v 1 -pix_fmt rgb24 AssetStore/thumbnail_1920x1080.png
+```
+
+The Asset Store's main video must be a YouTube or Vimeo link: upload the MP4 there, with
+`thumbnail_1920x1080.png` as its custom thumbnail.
 
 ## Listing
 
