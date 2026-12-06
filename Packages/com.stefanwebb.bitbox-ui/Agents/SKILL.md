@@ -6,8 +6,8 @@ description: Use when building or changing pixel-art UI in a Unity project that 
 # Bitbox UI
 
 Crisp pixel-art UI for Unity 6, built on uGUI and TextMeshPro. Runtime code is in the `BitboxUI`
-namespace and Editor code is in `BitboxUI.Editor`. Written for Bitbox UI 0.1.0. Full docs:
-https://github.com/stefanwebb/unity-bitbox-ui (the `docs/` folder).
+namespace and Editor code is in `BitboxUI.Editor`. Written for Bitbox UI 1.0.0. Full docs:
+https://bitbox-ui.mintlify.site/
 
 ## Setup checklist
 
@@ -115,7 +115,7 @@ box.gameObject.AddComponent<PixelDock>().Position = DockPosition.Bottom;
   Inspector, or call `BitboxUI.Editor.PixelFontImporter.BuildAuto(font)`. It writes `<name> Pixel.asset`
   next to the font, so the font must be under `Assets/`.
 - Some fonts require credit in a shipped game (Dogica, Alagard). See the package's
-  `Third Party Notices.md`.
+  `Third-Party Notices.txt`.
 
 ## Rules and common mistakes
 

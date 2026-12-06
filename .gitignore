@@ -49,3 +49,9 @@ node_modules/
 
 # Claude Code skill installed from the package (source: Packages/com.stefanwebb.bitbox-ui/Agents/SKILL.md)
 /.claude/skills/bitbox-ui/
+
+# Unity Asset Store Tools (Unity Companion License): installed locally for publishing, not ours to redistribute
+/Packages/com.unity.asset-store-tools/
+
+# Built Asset Store packages
+/AssetStore/*.unitypackage

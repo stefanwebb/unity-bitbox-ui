@@ -1,12 +1,20 @@
 {
   "name": "com.stefanwebb.bitbox-ui",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "displayName": "Bitbox UI",
   "description": "Pixel-perfect UI for uGUI: crisp bitmap pixel fonts for TextMeshPro, integer-scaled pixel canvases, pixel-art boxes, dialogs, modals, text input, and pixel cursors.",
   "unity": "6000.0",
+  "license": "MIT",
   "author": {
     "name": "Stefan Webb"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stefanwebb/unity-bitbox-ui.git"
+  },
+  "documentationUrl": "https://bitbox-ui.mintlify.site/",
+  "changelogUrl": "https://github.com/stefanwebb/unity-bitbox-ui/blob/main/Packages/com.stefanwebb.bitbox-ui/CHANGELOG.md",
+  "licensesUrl": "https://github.com/stefanwebb/unity-bitbox-ui/blob/main/Packages/com.stefanwebb.bitbox-ui/LICENSE.md",
   "keywords": [
     "pixel",
     "pixel-art",

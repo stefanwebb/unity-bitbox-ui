@@ -204,6 +204,15 @@ namespace BitboxUI
                 var clip = tmp.rectTransform.parent;
                 if (clip && !clip.TryGetComponent(out _mask)) _mask = clip.gameObject.AddComponent<RectMask2D>();
             }
+            if (_mask)
+            {
+                // Only clip while scrolled, and only vertically: TMP fades glyphs within ~2 screen pixels
+                // of a clip edge, which would eat the first pixel column of left-aligned text. The sides
+                // are extended far past the box, so lines are only cut off above and below the window.
+                if (_mask.enabled != shift > 0f) _mask.enabled = shift > 0f;
+                var pad = new Vector4(-4096f, 0f, -4096f, 0f);
+                if (_mask.padding != pad) _mask.padding = pad;
+            }
         }
 
         void OnDisable()

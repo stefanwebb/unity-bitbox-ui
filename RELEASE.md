@@ -1,0 +1,22 @@
+### Added
+- First release.
+- Pixel Canvas, Pixel Box, Pixel Text, auto-height text boxes, dialogs, modals, text input and type-to-open.
+- Pixel font importer that bakes TTFs into crisp bitmap TextMeshPro font assets. The bundled m5x7 always bakes with hand-tuned metrics.
+- Bake / Rebake button in the Inspector of font files, showing the detected pixel grid.
+- Pixel cursors (Arrow, Hand, Text, Zoom) with integer scaling for Retina displays, a Pixel Cursors prefab and menu item, and PixelCursorHover with Rect Bounds detection (no EventSystem needed). All samples use the pixel cursors.
+- Dialog prefabs: Dialog, plus Notice and RPG Text Box variants, with *GameObject > UI > Bitbox UI* menu items.
+- Pixel Canvas prefab; the *Pixel Canvas* menu item places it. The canvas's layout-driven rects are
+  marked as driven, so instances don't record them as overrides or dirty the scene on resize.
+- PixelDock: snaps a box to the top, middle or bottom of the screen.
+- PixelFollow: keeps a box above a point in the world, such as a speaking character, with fit-to-text width. Mode: Pinned (default), Pin Y, Pin X or Following.
+- Claude Code skill (Agents/SKILL.md) and *Tools > Bitbox UI > Install Claude Code Skill*.
+- PixelBox: Corner Radius for pixel-stepped rounded corners (the drop shadow follows the curve).
+- PixelDialog: Hide On Start option, a Title property (e.g. for a speaker's name) and Append.
+- SuspendGame property on PixelDialog and PixelTextInput, changeable while open (PixelModal.SetSuspending).
+- PixelTypewriter: types dialog text out, including text appended while streaming; the RPG Text Box uses it.
+- Dialog Demo sample: dialogs snapped to the top, middle and bottom of the screen, built from the prefabs, including the canvas.
+- Dialog Styles sample: five dialog looks made as prefab variants, including LucasArts-style text with no box.
+- Speech Follow sample: LucasArts-style text following a walking character.
+- Text Input sample: type to open an input box; Enter prints to the Console, Esc closes.
+- Pixel Canvas default resolution is 426×240 (16:9).
+- Bundled pixel fonts: m5x7, Pixel Operator, Dogica, Northrup, Atai, Ancient Computer, Alagard, with their licenses.

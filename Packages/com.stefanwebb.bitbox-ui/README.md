@@ -1,5 +1,7 @@
 # Bitbox UI
 
+Documentation: https://bitbox-ui.mintlify.site/
+
 Pixel-perfect UI for Unity's uGUI: crisp pixel fonts, integer-scaled canvases, pixel-art dialog
 boxes and pixel cursors.
 
@@ -14,6 +16,8 @@ boxes and pixel cursors.
 
 ## Installing
 
+- **From the Unity Asset Store:** add Bitbox UI to your assets, then install it from
+  *Package Manager > My Assets*.
 - **From disk:** Package Manager > + > *Install package from disk…* and pick `package.json`, or
   add `"com.stefanwebb.bitbox-ui": "file:<path to this folder>"` to `Packages/manifest.json`.
 - **From git:** Package Manager > + > *Install package from git URL…* and enter
@@ -126,4 +130,9 @@ Bundled pixel fonts, each with a ready-made crisp TextMeshPro asset (`* Pixel.as
 m5x7 (the default), Pixel Operator, Dogica, Northrup, Atai, Ancient Computer and Alagard.
 
 All can be used in commercial games. Some require credit: see
-[Third Party Notices](Third%20Party%20Notices.md) for each font's license and how to credit it.
+[Third-Party Notices](Third-Party%20Notices.txt) for each font's license and how to credit it.
+
+## License
+
+MIT (see [LICENSE.md](LICENSE.md)). The bundled fonts keep their own licenses: see
+[Third-Party Notices](Third-Party%20Notices.txt).
