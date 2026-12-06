@@ -7,7 +7,8 @@ namespace BitboxUI
     ///
     /// Each frame (after characters and cameras have moved) the target is projected onto the screen and
     /// the box's bottom centre is put <see cref="Gap"/> pixels above it, so the box grows upward as text
-    /// is added. The position is whole simulated pixels and only changes once the target has moved a full
+    /// is added. <see cref="Mode"/> chooses which axes keep tracking; by default (Pinned) neither, so the box
+    /// stays where it appeared. The position is whole simulated pixels and only changes once the target has moved a full
     /// pixel, so slow movement doesn't make the text shimmer. The box is kept <see cref="Margin"/> pixels
     /// inside its parent (pinned to the top edge if there's no room above) and hidden while the target
     /// is behind the camera.
@@ -20,12 +21,20 @@ namespace BitboxUI
     [RequireComponent(typeof(RectTransform))]
     public class PixelFollow : MonoBehaviour
     {
+        /// <summary>
+        /// Which axes keep tracking the target after the box is placed. A pinned axis keeps the position
+        /// from when the box appeared or the target last changed.
+        /// </summary>
         public enum FollowMode
         {
-            /// <summary>Keep tracking the target while the box is shown.</summary>
-            Follow,
-            /// <summary>Place the box when it appears (or the target changes), then leave it there.</summary>
-            PinOnShow,
+            /// <summary>Track the target sideways and up and down.</summary>
+            Following,
+            /// <summary>Keep the horizontal position; follow up and down (e.g. a character climbing).</summary>
+            PinX,
+            /// <summary>Keep the height; follow sideways, so a walking character's bob doesn't move the text.</summary>
+            PinY,
+            /// <summary>Keep both: place the box when it appears, then leave it there.</summary>
+            Pinned,
         }
 
         [Tooltip("What to stand above, e.g. the speaking character. Empty = don't follow (any PixelDock places the box).")]
@@ -34,7 +43,10 @@ namespace BitboxUI
         [SerializeField] Vector3 worldOffset = new Vector3(0f, 2f, 0f);
         [Tooltip("Camera that sees the target. Empty = the main camera.")]
         [SerializeField] Camera worldCamera;
-        [SerializeField] FollowMode mode = FollowMode.Follow;
+        [Tooltip("Which axes keep tracking the target. Pinned (default) places the box when it appears and " +
+                 "leaves it there; Pin Y follows sideways only, so a walking character's bob doesn't move the " +
+                 "text. Pinned axes are set when the box appears or the target changes.")]
+        [SerializeField] FollowMode mode = FollowMode.Pinned;
         [Tooltip("Pixels between the point and the bottom of the box.")]
         [SerializeField, Min(0)] int gap = 4;
         [Tooltip("Keep the box at least this many pixels inside its parent's edges.")]
@@ -116,14 +128,13 @@ namespace BitboxUI
             SetVisible(visible);
             if (!visible) return;
 
-            if (mode == FollowMode.Follow || !_placed)
-            {
-                Vector2 want = new Vector2(local.x - area.xMin, local.y - area.yMin + gap);
-                // Move in whole pixels, and only once the target has moved a full pixel (no shimmer).
-                if (!_placed || Mathf.Abs(want.x - _pos.x) >= 1f) _pos.x = Mathf.Round(want.x);
-                if (!_placed || Mathf.Abs(want.y - _pos.y) >= 1f) _pos.y = Mathf.Round(want.y);
-                _placed = true;
-            }
+            Vector2 want = new Vector2(local.x - area.xMin, local.y - area.yMin + gap);
+            bool followX = !_placed || mode == FollowMode.Following || mode == FollowMode.PinY;
+            bool followY = !_placed || mode == FollowMode.Following || mode == FollowMode.PinX;
+            // Move in whole pixels, and only once the target has moved a full pixel (no shimmer).
+            if (followX && (!_placed || Mathf.Abs(want.x - _pos.x) >= 1f)) _pos.x = Mathf.Round(want.x);
+            if (followY && (!_placed || Mathf.Abs(want.y - _pos.y) >= 1f)) _pos.y = Mathf.Round(want.y);
+            _placed = true;
 
             // Keep the whole box inside the parent (the box may have grown since it was placed).
             Vector2 size = rt.rect.size;

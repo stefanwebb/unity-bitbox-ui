@@ -19,7 +19,8 @@ In Unity, open *Window > Package Manager*, click **+**, choose **Install package
 https://github.com/stefanwebb/unity-bitbox-ui.git?path=/Packages/com.stefanwebb.bitbox-ui
 ```
 
-Then follow the [quickstart](docs/quickstart.mdx).
+Then follow the [quickstart](docs/quickstart.mdx). Using Claude Code? Choose
+*Tools > Bitbox UI > Install Claude Code Skill* so it knows how to use the package.
 
 ## Repository layout
 

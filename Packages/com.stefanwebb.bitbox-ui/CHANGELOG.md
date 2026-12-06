@@ -16,7 +16,8 @@ All notable changes to this package are documented here. The format follows
 - Pixel Canvas prefab; the *Pixel Canvas* menu item places it. The canvas's layout-driven rects are
   marked as driven, so instances don't record them as overrides or dirty the scene on resize.
 - PixelDock: snaps a box to the top, middle or bottom of the screen.
-- PixelFollow: keeps a box above a point in the world, such as a speaking character, with fit-to-text width.
+- PixelFollow: keeps a box above a point in the world, such as a speaking character, with fit-to-text width. Mode: Pinned (default), Pin Y, Pin X or Following.
+- Claude Code skill (Agents/SKILL.md) and *Tools > Bitbox UI > Install Claude Code Skill*.
 - PixelBox: Corner Radius for pixel-stepped rounded corners (the drop shadow follows the curve).
 - PixelDialog: Hide On Start option, a Title property (e.g. for a speaker's name) and Append.
 - SuspendGame property on PixelDialog and PixelTextInput, changeable while open (PixelModal.SetSuspending).

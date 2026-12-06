@@ -35,6 +35,12 @@ boxes and pixel cursors.
 
 All scripts are in the `BitboxUI` namespace (`BitboxUI.Editor` for Editor code).
 
+## Using Claude Code
+
+*Tools > Bitbox UI > Install Claude Code Skill* copies `Agents/SKILL.md` into the project's
+`.claude/skills/bitbox-ui/`, so Claude Code knows how to set up and use Bitbox UI and avoids its
+common mistakes. Run it again after updating the package.
+
 ## Pixel Canvas
 
 All Bitbox UI lives under a **Pixel Canvas**, which simulates a low-resolution screen: one canvas unit
@@ -80,8 +86,11 @@ to the top, middle or bottom of the screen.
   model or speech-to-text. The box fits all text received so far and, at its Max Lines, scrolls to keep
   the line being typed in view. The first Enter or click finishes the typing; the next closes.
 - **Following a character:** add `PixelFollow` to place the box above a point in the world, such as a
-  speaker's head (`follow.Follow(speaker, offset)`). It moves in whole pixels without shimmer, stays on
-  screen, can fit its width to the text, and takes over from `PixelDock` while it has a target.
+  speaker's head (`follow.Follow(speaker, offset)`). **Mode** picks which axes keep tracking: Pinned
+  (default: stays where it appeared), Pin Y (sideways only, so a walking bob doesn't move the text),
+  Pin X or Following.
+  It moves in whole pixels without shimmer, stays on screen, can fit its width to the text, and takes
+  over from `PixelDock` while it has a target.
 - **Not pausing:** turn off **Suspend Game** on `PixelDialog` or `PixelTextInput` (or set
   `SuspendGame` from code, even while open) to keep the game running behind the box.
 - **Moving one:** change **Position** (Top / Middle / Bottom), **Margin** and **Width** on its
@@ -108,7 +117,7 @@ to the top, middle or bottom of the screen.
 - **Text Input**: start typing and a centred input box opens with what you type. Enter prints it to
   the Console; Esc closes it. Built from `PixelTextInput` and `TypeToOpen`, with no code.
 - **Speech Follow**: LucasArts-style speech that follows a walking character (`PixelFollow`). Click or
-  press Enter for the next line; P switches between following and pinned.
+  press Enter for the next line; P cycles the follow modes (Pinned, Pin Y, Following, Pin X).
 
 ## Fonts
 

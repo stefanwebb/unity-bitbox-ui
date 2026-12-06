@@ -5,9 +5,9 @@ namespace BitboxUI.Samples
 {
     /// <summary>
     /// Bitbox UI speech demo: a character walks back and forth while LucasArts-style text (a text-only
-    /// box with a <see cref="PixelFollow"/>) stays above their head.
+    /// box with a <see cref="PixelFollow"/>) appears above their head.
     ///   Click or Enter — next line (lines also advance on their own)
-    ///   P              — switch between following the character and pinning the text where it appeared
+    ///   P              — cycle the follow mode: Pinned (default), Pin Y, Following, Pin X
     /// </summary>
     public class SpeechFollowDemo : MonoBehaviour
     {
@@ -61,8 +61,13 @@ namespace BitboxUI.Samples
 
             if (kb != null && kb.pKey.wasPressedThisFrame)
             {
-                speech.Mode = speech.Mode == PixelFollow.FollowMode.Follow ? PixelFollow.FollowMode.PinOnShow
-                                                                            : PixelFollow.FollowMode.Follow;
+                speech.Mode = speech.Mode switch
+                {
+                    PixelFollow.FollowMode.Pinned => PixelFollow.FollowMode.PinY,
+                    PixelFollow.FollowMode.PinY => PixelFollow.FollowMode.Following,
+                    PixelFollow.FollowMode.Following => PixelFollow.FollowMode.PinX,
+                    _ => PixelFollow.FollowMode.Pinned,
+                };
                 ShowInstructions();
             }
         }
@@ -85,16 +90,22 @@ namespace BitboxUI.Samples
             _line = (_line + 1) % lines.Length;
             _speechText.Value = lines[_line];
             _nextLineAt = Time.time + Mathf.Max(minSeconds, lines[_line].Length * secondsPerCharacter);
-            // Pin On Show places the text again for each new line.
-            if (speech.Mode == PixelFollow.FollowMode.PinOnShow) speech.Target = speech.Target;
+            // Pinned axes are placed again for each new line.
+            if (speech.Mode != PixelFollow.FollowMode.Following) speech.Target = speech.Target;
         }
 
         void ShowInstructions()
         {
             if (!instructions) return;
-            string mode = speech.Mode == PixelFollow.FollowMode.Follow ? "following" : "pinned";
-            instructions.Value = "The text stays above the walking character. Click or press Enter for the next line. " +
-                                 "Press P to switch between following and pinned (now " + mode + ").";
+            string mode = speech.Mode switch
+            {
+                PixelFollow.FollowMode.Pinned => "Pinned: each line stays where it was spoken",
+                PixelFollow.FollowMode.PinY => "Pin Y: follows sideways",
+                PixelFollow.FollowMode.Following => "Following: sideways and up and down",
+                _ => "Pin X: follows up and down",
+            };
+            instructions.Value = "Each line appears above the walking character. Click or press Enter for the next line. " +
+                                 "P changes the follow mode. Now: " + mode + ".";
         }
     }
 }

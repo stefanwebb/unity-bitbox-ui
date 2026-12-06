@@ -185,6 +185,18 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 563533457414650065, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 563533457414650065, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 563533457414650065, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 563533457414650065, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
@@ -198,6 +210,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2140491467874999293, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
       propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2140491467874999293, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2140491467874999293, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2140491467874999293, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
+      propertyPath: m_LocalScale.z
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5763446843418339821, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
@@ -518,7 +542,7 @@ MonoBehaviour:
   target: {fileID: 577528196}
   worldOffset: {x: 0, y: 1.5, z: 0}
   worldCamera: {fileID: 0}
-  mode: 0
+  mode: 3
   gap: 3
   margin: 4
   fitWidthToText: 1

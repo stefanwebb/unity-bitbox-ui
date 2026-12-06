@@ -46,3 +46,6 @@ crashlytics-build.properties
 
 # Docs tooling
 node_modules/
+
+# Claude Code skill installed from the package (source: Packages/com.stefanwebb.bitbox-ui/Agents/SKILL.md)
+/.claude/skills/bitbox-ui/

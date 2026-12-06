@@ -41,7 +41,7 @@
     },
     {
       "displayName": "Speech Follow",
-      "description": "LucasArts-style speech text that follows a walking pixel-art character (PixelFollow). Click or Enter for the next line; P switches between following and pinned.",
+      "description": "LucasArts-style speech text that follows a walking pixel-art character (PixelFollow). Click or Enter for the next line; P cycles the follow modes.",
       "path": "Samples~/Speech Follow"
     }
   ]

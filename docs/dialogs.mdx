@@ -107,7 +107,7 @@ Clear the target to hand the box back.
 |---|---|
 | **Target / World Offset** | What to stand above, and the offset to the point, e.g. the head. |
 | **Camera** | Camera that sees the target. Empty uses the main camera. |
-| **Mode** | **Follow** keeps tracking the target. **Pin On Show** places the box when it appears or the target changes. |
+| **Mode** | Which axes keep tracking: **Pinned** (neither, the default: the box stays where it appeared), **Pin Y** (sideways only, so a walking bob doesn't move the text), **Pin X** (up and down only) or **Following** (both). Pinned axes are set when the box appears or the target changes. |
 | **Fit Width To Text / Max Width** | Size the box to its text, so short lines get a narrow box. Longer text wraps at the max width. |
 
 <Tip>
@@ -171,5 +171,7 @@ input.onSubmit.AddListener(text => Debug.Log($"Typed: {text}"));
 input.Open();
 ```
 
-Add `TypeToOpen` to an always-active object to open the input as soon as the player starts typing.
+Like dialogs, it pauses the game while open unless you turn off **Suspend Game** (or set
+`input.SuspendGame = false`). Add `TypeToOpen` to an always-active object to open the input as soon
+as the player starts typing.
 The **Text Input** sample sets this up with no code.
