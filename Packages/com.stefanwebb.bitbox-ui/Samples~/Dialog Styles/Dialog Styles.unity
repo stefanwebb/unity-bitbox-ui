@@ -207,7 +207,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 4, y: 0}
-  m_SizeDelta: {x: 72, y: 138}
+  m_SizeDelta: {x: 72, y: 126}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &474699011
 MonoBehaviour:
@@ -397,6 +397,63 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ab98b0e45e0444d0b07ab1d9588d139, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BitboxUI::BitboxUI.PixelDialog
+--- !u!1001 &900539923
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 164279238584856919, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_Name
+      value: Pixel Cursors
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7987016971368432716, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a3243fd5f865245c88eb32b78a02343c, type: 3}
 --- !u!1001 &1029140854
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1549,3 +1606,4 @@ SceneRoots:
   - {fileID: 1981736309}
   - {fileID: 1339326231}
   - {fileID: 1820147011}
+  - {fileID: 900539923}

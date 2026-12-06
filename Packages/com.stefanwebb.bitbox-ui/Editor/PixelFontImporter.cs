@@ -16,8 +16,8 @@ namespace BitboxUI.Editor
     ///
     /// To bake a font, select a .ttf/.otf in the Project window and press Bake in the "Bitbox UI Pixel
     /// Font" section at the top of its Inspector (see <see cref="PixelFontBaker"/>), or use
-    /// Assets/Create/Bitbox UI/Pixel Font Asset. Tools/Bitbox UI/Rebuild m5x7 Font Asset rebuilds the
-    /// default font with hand-tuned metrics.
+    /// Assets/Create/Bitbox UI/Pixel Font Asset. Baking the bundled m5x7.ttf (the default font) uses
+    /// <see cref="BuildDefault"/>, with hand-tuned metrics, instead of <see cref="BuildAuto"/>.
     /// </summary>
     public static class PixelFontImporter
     {
@@ -50,28 +50,41 @@ namespace BitboxUI.Editor
         /// <summary>m5x7's native size: one font pixel per unit at 16pt.</summary>
         public const int NativePointSize = 16;
 
-        [MenuItem("Tools/Bitbox UI/Rebuild m5x7 Font Asset")]
-        public static void Rebuild()
+        /// <summary>True for the bundled m5x7.ttf, which <see cref="BuildDefault"/> bakes with hand-tuned metrics.</summary>
+        public static bool IsDefaultFont(Font font) =>
+            font && AssetDatabase.GetAssetPath(font) == SourceFontPath;
+
+        /// <summary>
+        /// Rebuild the default font asset (m5x7 Pixel) in place with its hand-tuned metrics. For package
+        /// maintainers: an installed package is read-only, so this only works on an embedded or local copy.
+        /// </summary>
+        public static void Rebuild() => BuildDefault();
+
+        /// <summary>
+        /// Bake the bundled m5x7.ttf with hand-tuned metrics (a 12px line) to <paramref name="assetPath"/>
+        /// (default: the package's m5x7 Pixel.asset, rebuilt in place so references survive).
+        /// </summary>
+        public static TMP_FontAsset BuildDefault(string assetPath = null)
         {
             var font = AssetDatabase.LoadAssetAtPath<Font>(SourceFontPath);
             if (font == null)
             {
                 Debug.LogError("[Bitbox UI] Bundled m5x7.ttf not found; reinstall the Bitbox UI package.");
-                return;
+                return null;
             }
 
             // Installed packages (registry, git, Asset Store UPM) are read-only; only an embedded or local
             // package can have its font asset rebuilt in place.
-            string target = FontAssetPath;
+            string target = string.IsNullOrEmpty(assetPath) ? FontAssetPath : assetPath;
             if (IsReadOnly(target))
             {
                 Debug.LogError($"[Bitbox UI] {target} is in a read-only package; it can't be rebuilt there.");
-                return;
+                return null;
             }
 
             // Hand-tuned for m5x7: native metrics are asc 10.66 / desc -2 / line 14.09; this gives a
             // clean 12px line (cap 7 + 2 for accents above, descenders 2 + 1 gap below).
-            Build(font, target, NativePointSize, fi =>
+            return Build(font, target, NativePointSize, fi =>
             {
                 fi.ascentLine = 9f;
                 fi.descentLine = -3f;

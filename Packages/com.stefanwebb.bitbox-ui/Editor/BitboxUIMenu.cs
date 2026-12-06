@@ -61,6 +61,33 @@ namespace BitboxUI.Editor
         [MenuItem("GameObject/UI/Bitbox UI/RPG Text Box", false, 2022)]
         public static void CreateRpgTextBoxMenu(MenuCommand cmd) => CreateFromPrefab(cmd, RpgTextBoxPrefabGuid, "RPG Text Box");
 
+        const string CursorsPrefabGuid = "a3243fd5f865245c88eb32b78a02343c";        // Prefabs/Pixel Cursors.prefab
+
+        /// <summary>
+        /// Add the package's Pixel Cursors prefab (Arrow, Text, Hand and Zoom cursors, Arrow by default) to
+        /// the scene, or select the existing PixelCursors if there is one: a scene should have just one.
+        /// </summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Pixel Cursors", false, 2030)]
+        public static void CreateCursorsMenu(MenuCommand cmd)
+        {
+            var existing = Object.FindAnyObjectByType<PixelCursors>();
+            if (existing)
+            {
+                Debug.Log("[Bitbox UI] The scene already has a PixelCursors; selected it.", existing);
+                Selection.activeGameObject = existing.gameObject;
+                return;
+            }
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(CursorsPrefabGuid));
+            if (!prefab)
+            {
+                Debug.LogError("[Bitbox UI] The Pixel Cursors prefab is missing; reinstall the Bitbox UI package.");
+                return;
+            }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            Undo.RegisterCreatedObjectUndo(go, "Create Pixel Cursors");
+            Selection.activeGameObject = go;
+        }
+
         /// <summary>
         /// Add an instance of one of the package's dialog prefabs to the Pixel Canvas's Display (the whole
         /// screen, so its PixelDock snaps to the real screen edges), creating a canvas if there isn't one.

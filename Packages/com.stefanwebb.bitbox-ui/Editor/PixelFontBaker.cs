@@ -44,7 +44,10 @@ namespace BitboxUI.Editor
                         if (string.IsNullOrEmpty(dst)) continue;   // cancelled
                     }
 
-                    TMP_FontAsset asset = PixelFontImporter.BuildAuto(font, dst);
+                    // The default font keeps its hand-tuned metrics; anything else is detected.
+                    TMP_FontAsset asset = PixelFontImporter.IsDefaultFont(font)
+                        ? PixelFontImporter.BuildDefault(dst)
+                        : PixelFontImporter.BuildAuto(font, dst);
                     if (asset) last = asset;
                 }
             }
@@ -98,7 +101,10 @@ namespace BitboxUI.Editor
 
             GridInfo grid = Grid(src, font);
             EditorGUILayout.LabelField("Pixel grid", grid.summary, EditorStyles.wordWrappedLabel);
-            if (!grid.found && grid.hash.isValid)
+            if (PixelFontImporter.IsDefaultFont(font))
+                EditorGUILayout.HelpBox("Bitbox UI's default font: baked with hand-tuned metrics (a 12px line) " +
+                                        "rather than detected ones.", MessageType.Info);
+            else if (!grid.found && grid.hash.isValid)
                 EditorGUILayout.HelpBox("No pixel grid found in the glyphs, so this may not be a pixel font. " +
                                         $"It would be baked at {PixelFontImporter.NativePointSize}pt and may look uneven.",
                                         MessageType.Warning);

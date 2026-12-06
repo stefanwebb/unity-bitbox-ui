@@ -9,11 +9,14 @@ up, so does the cursor. The package includes **Arrow**, **Hand**, **Text** and *
 
 ## Setup
 
-1. Add **PixelCursors** to any object in the scene.
-2. Under **Cursors**, add an entry for each shape. Set its **Texture** (from `Cursors/`) and its
-   **Hotspot**, the click point in art pixels from the top-left, such as the arrow's tip.
-3. Leave **Mode** on **Software** unless you need a lag-free OS cursor. Software mode always draws at
-   the exact pixel size. Hardware cursors can be drawn at the wrong size on Retina Macs.
+Choose *GameObject > UI > Bitbox UI > Pixel Cursors*, or drag in `Prefabs/Pixel Cursors.prefab`. It
+has all four cursors set up with their click points, and shows the **Arrow** by default. A scene needs
+just one. All the samples use it.
+
+To use your own art, add an entry under **Cursors** for each shape, with its **Texture** and its
+**Hotspot**: the click point in art pixels from the top-left, such as the arrow's tip. Leave **Mode** on
+**Software** unless you need a lag-free OS cursor. Software mode always draws at the exact pixel size,
+while hardware cursors can be drawn at the wrong size on Retina Macs.
 
 <Note>
   Cursor art in any folder named `Cursors` is imported readable and point-filtered automatically.
@@ -27,7 +30,11 @@ PixelCursors.Clear();                      // back to the default shape
 ```
 
 To switch shape while the pointer is over a UI element, add **PixelCursorHover** to it and choose a
-shape. This needs an EventSystem in the scene and a Graphic with **Raycast Target** on the element.
+shape, such as **Text** on an input box (the Text Input sample does this). By default its
+**Detection** is **Rect Bounds**: the pointer is inside the element's rectangle. That works on any
+element, including a `PixelBox`, with no EventSystem, but ignores UI in front of it. Choose
+**Pointer Events** to have UI in front block the hover. That needs an EventSystem and a Graphic with
+**Raycast Target** on the element.
 
 Dialogs hide the cursor while they're open, until the mouse moves. Turn that off with **Hide Cursor**
 on `PixelDialog`.

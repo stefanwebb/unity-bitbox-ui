@@ -34,7 +34,7 @@ https://github.com/stefanwebb/unity-bitbox-ui (the `docs/` folder).
 | `PixelDock` | Snaps a box to the Top, Middle or Bottom of its parent, with `Margin` and `Width` (0 = full width). |
 | `PixelFollow` | Keeps a box above a world point, such as a speaker's head. Overrides `PixelDock` while it has a target. |
 | `PixelTextInput` + `TypeToOpen` | Single-line input box. `TypeToOpen` opens it when the player starts typing. |
-| `PixelCursors` + `PixelCursorHover` | Pixel-art mouse cursors at the canvas's pixel size. |
+| `PixelCursors` + `PixelCursorHover` | Pixel-art mouse cursors at the canvas's pixel size (`Prefabs/Pixel Cursors.prefab`: Arrow, Text, Hand, Zoom). `PixelCursorHover` switches shape over an element; its default Rect Bounds detection works on a `PixelBox`. |
 | `PixelModal` | Shared modal state: `InputBlocked`, pausing. |
 
 ## Prefabs
@@ -73,9 +73,10 @@ follow.Mode = PixelFollow.FollowMode.PinY;         // follow sideways only (no b
 input.onSubmit.AddListener(text => Debug.Log(text));
 input.Open();
 
-// Cursors.
+// Cursors (needs a PixelCursors in the scene, e.g. Prefabs/Pixel Cursors.prefab).
 PixelCursors.Set(PixelCursorShape.Hand);
 PixelCursors.Clear();
+inputBox.gameObject.AddComponent<PixelCursorHover>().Shape = PixelCursorShape.Text;   // text cursor on hover
 ```
 
 Build UI from code with the canvas's factory methods. Coordinates are in simulated pixels:
@@ -128,7 +129,9 @@ box.gameObject.AddComponent<PixelDock>().Position = DockPosition.Bottom;
 - While a dialog pauses the game (`Time.timeScale = 0`), use unscaled time
   (`WaitForSecondsRealtime`, `Time.unscaledDeltaTime`) in coroutines that must keep going.
 - `TypeToOpen` ignores typing while any dialog is open.
-- The EventSystem is only needed for `PixelCursorHover`. Dialogs and text input read the Input System directly.
+- The EventSystem is only needed for `PixelCursorHover` in Pointer Events mode. Dialogs, text input and
+  the default Rect Bounds hover read the Input System directly.
+- Add cursors with *GameObject > UI > Bitbox UI > Pixel Cursors*: one `PixelCursors` per scene.
 - Opening a Bitbox prefab on its own in Prefab Mode shows it on a plain Canvas, so it looks small and
   unsnapped. Edit it in a scene, on a Pixel Canvas.
 - Samples import into `Assets/Samples/Bitbox UI/<version>/` from *Package Manager > Bitbox UI > Samples*:

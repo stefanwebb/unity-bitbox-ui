@@ -9,9 +9,9 @@ All notable changes to this package are documented here. The format follows
 ### Added
 - First release, extracted from the prototype-ui project.
 - Pixel Canvas, Pixel Box, Pixel Text, auto-height text boxes, dialogs, modals, text input and type-to-open.
-- Pixel font importer that bakes TTFs into crisp bitmap TextMeshPro font assets.
+- Pixel font importer that bakes TTFs into crisp bitmap TextMeshPro font assets. The bundled m5x7 always bakes with hand-tuned metrics.
 - Bake / Rebake button in the Inspector of font files, showing the detected pixel grid.
-- Pixel cursors (Arrow, Hand, Text, Zoom) with integer scaling for Retina displays.
+- Pixel cursors (Arrow, Hand, Text, Zoom) with integer scaling for Retina displays, a Pixel Cursors prefab and menu item, and PixelCursorHover with Rect Bounds detection (no EventSystem needed). All samples use the pixel cursors.
 - Dialog prefabs: Dialog, plus Notice and RPG Text Box variants, with *GameObject > UI > Bitbox UI* menu items.
 - Pixel Canvas prefab; the *Pixel Canvas* menu item places it. The canvas's layout-driven rects are
   marked as driven, so instances don't record them as overrides or dirty the scene on resize.
