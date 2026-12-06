@@ -1003,7 +1003,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4278190080
   m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1281,7 +1281,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BitboxUI.Samples.DialogStyles::BitboxUI.Samples.DialogStylesDemo
   styles:
   - dialog: {fileID: 1029140856}
-    message: 'SIERRA: a black border and title bar, white fill and black text, with a drop shadow and rounded corners, like a classic adventure game.'
+    message: 'SIERRA: a black border and title bar, white fill and black text, with a drop shadow, like a classic adventure game.'
   - dialog: {fileID: 699658688}
     message: 'FANTASY: a thick brown border with cut corners on parchment, and a title in the Alagard font.'
   - dialog: {fileID: 1504619829}

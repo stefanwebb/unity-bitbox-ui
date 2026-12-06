@@ -220,10 +220,6 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1782640828823771663, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
-      propertyPath: cornerRadius
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 1782640828823771663, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
       propertyPath: borderColor.b
       value: 0
       objectReference: {fileID: 0}
@@ -281,7 +277,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2197405378728723551, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 32
+      value: 44
       objectReference: {fileID: 0}
     - target: {fileID: 2197405378728723551, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
       propertyPath: m_LocalPosition.x
