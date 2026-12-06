@@ -1,0 +1,51 @@
+---
+title: "Pixel Canvas"
+description: "The low-resolution virtual screen that keeps every pixel crisp."
+---
+
+All Bitbox UI lives under a **Pixel Canvas**. One canvas unit is one simulated pixel, and the canvas
+is scaled up by a whole number so each one covers an exact block of screen pixels. Boxes and text on
+it snap to that grid.
+
+Add one with *GameObject > UI > Bitbox UI > Pixel Canvas*, or drag in `Prefabs/Pixel Canvas.prefab`.
+
+## Resolution and fit
+
+**Resolution** is the safe area: the smallest region that's always fully visible. The default,
+426×240, is 16:9.
+
+| Screen | Scale | Visible area |
+|---|---|---|
+| 1280×720 | 3× | 426×240 |
+| 1920×1080 | 4× | 480×270 |
+| 2560×1440 | 6× | 426×240 |
+| 3840×2160 | 9× | 426×240 |
+
+| Fit Mode | Behaviour |
+|---|---|
+| **Expand** (default) | The visible area grows on the spare axis to fill any screen shape. |
+| **Letterbox** | Shows exactly the resolution, with bars around it. |
+
+The canvas has two children to parent UI to:
+
+- **Display:** the whole visible screen. Dialogs dock to it.
+- **SafeArea:** the resolution, centred. Put UI here that must never be cut off.
+
+Turning off **Integer Scaling** fills the screen exactly, but pixels become uneven sizes.
+
+## One setup for your whole game
+
+Right-click `Prefabs/Pixel Canvas.prefab`, choose *Create > Prefab Variant*, set your resolution, fit
+mode and font on the variant, and use it in every scene.
+
+<Warning>
+  UI you add under a canvas in a scene shows up as added objects on that canvas instance. Don't use
+  *Overrides > Apply All*: it copies one scene's UI into your variant, and so into every scene.
+</Warning>
+
+## EventSystem
+
+The EventSystem is Unity's dispatcher for pointer and keyboard events on UI, and a scene needs exactly
+one. It isn't part of the canvas prefab. Dialogs and text input don't need it, because they read the
+Input System directly. Only [PixelCursorHover](/cursors) does. The Pixel Canvas menu item adds one when
+it's missing.

@@ -1,0 +1,156 @@
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace BitboxUI.Editor
+{
+    public static class BitboxUIMenu
+    {
+        [MenuItem("GameObject/UI/Bitbox UI/Pixel Canvas", false, 2000)]
+        public static void CreateCanvasMenu(MenuCommand cmd)
+        {
+            var pc = CreateCanvas();
+            Selection.activeGameObject = pc.gameObject;
+        }
+
+        [MenuItem("GameObject/UI/Bitbox UI/Pixel Box", false, 2001)]
+        public static void CreateBoxMenu(MenuCommand cmd)
+        {
+            var (pc, parent) = ResolveParent(cmd);
+            var box = pc.CreateBox(8, 8, 120, 40, 1, Color.white, new Color(0.1f, 0.1f, 0.2f, 1f), 2, parent);
+            Undo.RegisterCreatedObjectUndo(box.gameObject, "Create Pixel Box");
+            Selection.activeGameObject = box.gameObject;
+        }
+
+        [MenuItem("GameObject/UI/Bitbox UI/Pixel Text Box (Auto Height)", false, 2002)]
+        public static void CreateAutoHeightBoxMenu(MenuCommand cmd)
+        {
+            var (pc, parent) = ResolveParent(cmd);
+            // Top-anchored with a top pivot, so extra lines push the bottom edge down.
+            var box = pc.CreateBox(BitboxUI.HAlign.Left, BitboxUI.VAlign.Top, 8, 8, 160, 0,
+                                   1, Color.white, new Color(0.1f, 0.1f, 0.2f, 1f), 2, parent, "PixelTextBox");
+            box.AddText("Type here. The box grows a line at a time as the text wraps.");
+            box.FitHeightToText();
+            Undo.RegisterCreatedObjectUndo(box.gameObject, "Create Pixel Text Box");
+            Selection.activeGameObject = box.gameObject;
+        }
+
+        [MenuItem("GameObject/UI/Bitbox UI/Pixel Text", false, 2003)]
+        public static void CreateTextMenu(MenuCommand cmd)
+        {
+            var (pc, parent) = ResolveParent(cmd);
+            var text = pc.CreateText("Pixel text", 0, 0, 0, 0, Color.white, 1, TextAlignmentOptions.TopLeft, parent);
+            Undo.RegisterCreatedObjectUndo(text.gameObject, "Create Pixel Text");
+            Selection.activeGameObject = text.gameObject;
+        }
+
+        // Dialog prefabs, looked up by GUID so they're found wherever the package is installed.
+        const string DialogPrefabGuid = "f44a0a8bee4b24c6a924de889d1e00a7";        // Prefabs/Dialog.prefab
+        const string NoticePrefabGuid = "25117054e75f14562918836439ee057e";        // Prefabs/Notice.prefab
+        const string RpgTextBoxPrefabGuid = "6da55a6ac628740b1be60cfc15876f03";    // Prefabs/RPG Text Box.prefab
+
+        [MenuItem("GameObject/UI/Bitbox UI/Dialog", false, 2020)]
+        public static void CreateDialogMenu(MenuCommand cmd) => CreateFromPrefab(cmd, DialogPrefabGuid, "Dialog");
+
+        [MenuItem("GameObject/UI/Bitbox UI/Notice", false, 2021)]
+        public static void CreateNoticeMenu(MenuCommand cmd) => CreateFromPrefab(cmd, NoticePrefabGuid, "Notice");
+
+        [MenuItem("GameObject/UI/Bitbox UI/RPG Text Box", false, 2022)]
+        public static void CreateRpgTextBoxMenu(MenuCommand cmd) => CreateFromPrefab(cmd, RpgTextBoxPrefabGuid, "RPG Text Box");
+
+        /// <summary>
+        /// Add an instance of one of the package's dialog prefabs to the Pixel Canvas's Display (the whole
+        /// screen, so its PixelDock snaps to the real screen edges), creating a canvas if there isn't one.
+        /// </summary>
+        public static GameObject CreateFromPrefab(MenuCommand cmd, string prefabGuid, string label)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(prefabGuid));
+            if (!prefab)
+            {
+                Debug.LogError($"[Bitbox UI] The {label} prefab is missing; reinstall the Bitbox UI package.");
+                return null;
+            }
+
+            var (pc, _) = ResolveParent(cmd);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, pc.Display);
+            GameObjectUtility.EnsureUniqueNameForSibling(go);
+            Undo.RegisterCreatedObjectUndo(go, "Create " + label);
+            Selection.activeGameObject = go;
+            return go;
+        }
+
+        const string CanvasPrefabGuid = "6677967319d7049128796e4fb9b2008b";        // Prefabs/Pixel Canvas.prefab
+
+        /// <summary>
+        /// Add a Pixel Canvas (an instance of the package's Pixel Canvas prefab) to the active scene, plus
+        /// an EventSystem if the scene has none.
+        /// </summary>
+        public static PixelCanvas CreateCanvas()
+        {
+            PixelCanvas pc;
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(CanvasPrefabGuid));
+            if (prefab)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                GameObjectUtility.EnsureUniqueNameForSibling(go);
+                pc = go.GetComponent<PixelCanvas>();
+            }
+            else
+            {
+                Debug.LogWarning("[Bitbox UI] The Pixel Canvas prefab is missing; creating a canvas without it.");
+                var go = new GameObject("Pixel Canvas", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+                var canvas = go.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.pixelPerfect = true;
+                pc = go.AddComponent<PixelCanvas>();
+            }
+
+            if (!pc.Font)
+            {
+                var so = new SerializedObject(pc);
+                so.FindProperty("font").objectReferenceValue = LoadOrBuildFont();
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // Only needed for pointer events on UI (e.g. PixelCursorHover); dialogs read the Input System directly.
+            if (Object.FindAnyObjectByType<EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                Undo.RegisterCreatedObjectUndo(es, "Create EventSystem");
+            }
+
+            Undo.RegisterCreatedObjectUndo(pc.gameObject, "Create Pixel Canvas");
+            return pc;
+        }
+
+        static TMP_FontAsset LoadOrBuildFont()
+        {
+            var font = PixelFontImporter.DefaultFont;
+            if (!font)
+            {
+                PixelFontImporter.Rebuild();
+                font = PixelFontImporter.DefaultFont;
+            }
+            return font;
+        }
+
+        static (PixelCanvas, RectTransform) ResolveParent(MenuCommand cmd)
+        {
+            var ctx = cmd.context as GameObject ?? Selection.activeGameObject;
+            PixelCanvas pc = ctx ? ctx.GetComponentInParent<PixelCanvas>() : null;
+            if (!pc) pc = Object.FindAnyObjectByType<PixelCanvas>();
+            if (!pc) pc = CreateCanvas();
+
+            RectTransform parent = pc.SafeArea;
+            if (ctx && ctx.GetComponentInParent<PixelCanvas>() == pc && ctx.transform != pc.transform)
+            {
+                var box = ctx.GetComponent<PixelBox>();
+                parent = box ? box.Content : (RectTransform)ctx.transform;
+            }
+            return (pc, parent);
+        }
+    }
+}

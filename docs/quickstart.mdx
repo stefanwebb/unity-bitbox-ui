@@ -1,0 +1,55 @@
+---
+title: "Quickstart"
+description: "Install Bitbox UI and open your first dialog."
+---
+
+<Steps>
+  <Step title="Check the requirements">
+    - Unity 6 or later.
+    - **TMP Essential Resources** imported. If the project has no `Assets/TextMesh Pro` folder, choose
+      *Window > TextMeshPro > Import TMP Essential Resources*.
+    - *Project Settings > Player > Active Input Handling* set to **Input System Package** or **Both**.
+  </Step>
+  <Step title="Install the package">
+    In *Window > Package Manager*, click **+**, choose **Install package from git URL…** and enter:
+
+    ```text
+    https://github.com/stefanwebb/unity-bitbox-ui.git?path=/Packages/com.stefanwebb.bitbox-ui
+    ```
+
+    Package Manager also installs uGUI and the Input System if they're missing.
+  </Step>
+  <Step title="Add a dialog">
+    Choose *GameObject > UI > Bitbox UI > RPG Text Box*. This adds a Pixel Canvas (and an EventSystem)
+    if the scene has none, and docks the dialog to the bottom of the screen.
+  </Step>
+  <Step title="Open it from code">
+    Add this script to any object and drag the dialog into its **Dialog** field:
+
+    ```csharp Greeter.cs
+    using BitboxUI;
+    using UnityEngine;
+
+    public class Greeter : MonoBehaviour
+    {
+        [SerializeField] PixelDialog dialog;
+
+        void Start()
+        {
+            dialog.Title = "Ferryman";
+            dialog.Open("The bridge is out. You'll have to find another way across.",
+                        () => Debug.Log("Dialog closed"));
+        }
+    }
+    ```
+
+    Press Play. The box grows in and the game pauses until you press Enter or click.
+  </Step>
+</Steps>
+
+## Try the samples
+
+In *Package Manager > Bitbox UI > Samples*, import:
+
+- **Dialog Demo:** dialogs docked to the top, middle and bottom of the screen.
+- **Dialog Styles:** four looks made as prefab variants, ready to copy.

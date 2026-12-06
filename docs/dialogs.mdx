@@ -1,0 +1,100 @@
+---
+title: "Dialogs"
+description: "Show, dock and style modal pixel dialogs."
+---
+
+## Prefabs
+
+Add a dialog with *GameObject > UI > Bitbox UI*, or drag one from `Prefabs/` onto a Pixel Canvas's
+**Display** object.
+
+| Prefab | Look | Docked |
+|---|---|---|
+| **Dialog** | Plain box | Middle |
+| **Notice** | Title bar and drop shadow | Middle |
+| **RPG Text Box** | Speaker title, cut corners, at least three lines | Bottom |
+
+Each dialog is a `PixelBox` with auto-height text, a grow-in animation (`PixelBoxAnimator`), the modal
+behaviour (`PixelDialog`) and a `PixelDock`. Dialogs must sit inside a [Pixel Canvas](/pixel-canvas),
+which provides their font, scale and pixel snapping.
+
+## Opening and closing
+
+```csharp
+dialog.Title = "Ferryman";                      // title bar text, e.g. who's speaking
+dialog.Open("Mind the gap.", () => NextLine()); // optional callback once it has closed
+dialog.Close();                                 // close from code
+bool showing = dialog.IsOpen;
+```
+
+While a dialog is open the game is paused (`Time.timeScale = 0`), and it closes on Enter or a left-click.
+To keep your own controls from reacting to that same key or click, check
+`PixelModal.InputBlocked` before handling input.
+
+| PixelDialog setting | Default | What it does |
+|---|---|---|
+| **Suspend Game** | On | Pause the game while open. |
+| **Hide Cursor** | On | Hide the mouse cursor until it moves. Needs [PixelCursors](/cursors). |
+| **Hide On Start** | On | Keep the dialog visible in the Scene view while you edit, and hide it when play starts. |
+
+## Docking
+
+<Frame>
+  <img src="/images/docking.png" alt="Dialogs docked to the top, middle and bottom of the screen" />
+</Frame>
+
+`PixelDock` snaps the dialog to its parent, which is normally the whole screen, and keeps it there
+when the screen resizes. The box grows in from the edge it's docked to, and gets taller away from that
+edge as the text gets longer.
+
+| Setting | What it does |
+|---|---|
+| **Position** | Top, Middle or Bottom. |
+| **Margin** | Gap from the docked edge, in simulated pixels. |
+| **Width** | Width in simulated pixels. 0 spans the screen, minus the margin on each side. |
+
+## Styling
+
+<CardGroup cols={2}>
+  <Frame caption="Sierra"><img src="/images/style-sierra.png" alt="Black and white dialog with a black title bar, rounded corners and a drop shadow" /></Frame>
+  <Frame caption="Fantasy"><img src="/images/style-fantasy.png" alt="Parchment dialog with a thick brown border, cut corners and an Alagard title" /></Frame>
+  <Frame caption="Terminal"><img src="/images/style-terminal.png" alt="Green on black dialog in a monospace pixel font" /></Frame>
+  <Frame caption="Midnight"><img src="/images/style-midnight.png" alt="Navy dialog with a thick gold border, large rounded corners and a centred title" /></Frame>
+</CardGroup>
+
+Everything about the look is set on the dialog's `PixelBox`, so no art is needed:
+
+| PixelBox setting | What it does |
+|---|---|
+| **Border Thickness / Color** | Outline width in simulated pixels (0 for none) and colour. |
+| **Fill / Fill Color** | Draw the inside, and its colour. Alpha works. |
+| **Padding** | Gap between the border and the text. |
+| **Corner Radius** | Pixel-stepped rounded corners. Keep it within border + padding + 1. |
+| **Cut Corners** | Leave the corner pixels empty instead. |
+| **Shadow** | Drop shadow with an offset and colour. It follows rounded corners. |
+| **Title Bar** | A bar in the border colour with optional text, alignment, colour and font. |
+
+Set the body text's colour and font on the `PixelText` under **Content**.
+
+<Tip>
+  Prefabs in an installed package are read-only. Right-click a dialog prefab and choose
+  *Create > Prefab Variant*, then restyle the variant. Variants keep receiving fixes from package
+  updates. The **Dialog Styles** sample contains the four variants above, ready to copy.
+</Tip>
+
+<Note>
+  Opening a dialog prefab on its own in Prefab Mode shows it on a plain Canvas, so it looks small and
+  unsnapped. Edit dialogs in a scene, on a Pixel Canvas.
+</Note>
+
+## Text input
+
+`PixelTextInput` is a single-line input in a `PixelBox`, paused and closed like a dialog: Enter submits
+and Esc cancels.
+
+```csharp
+input.onSubmit.AddListener(text => Debug.Log($"Typed: {text}"));
+input.Open();
+```
+
+Add `TypeToOpen` to an always-active object to open the input as soon as the player starts typing.

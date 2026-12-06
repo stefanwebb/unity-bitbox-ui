@@ -1,0 +1,38 @@
+{
+  "name": "com.stefanwebb.bitbox-ui",
+  "version": "0.1.0",
+  "displayName": "Bitbox UI",
+  "description": "Pixel-perfect UI for uGUI: crisp bitmap pixel fonts for TextMeshPro, integer-scaled pixel canvases, pixel-art boxes, dialogs, modals, text input, and pixel cursors.",
+  "unity": "6000.0",
+  "author": {
+    "name": "Stefan Webb"
+  },
+  "keywords": [
+    "pixel",
+    "pixel-art",
+    "pixel-perfect",
+    "retro",
+    "ui",
+    "ugui",
+    "dialog",
+    "font",
+    "textmeshpro",
+    "cursor"
+  ],
+  "dependencies": {
+    "com.unity.ugui": "2.0.0",
+    "com.unity.inputsystem": "1.7.0"
+  },
+  "samples": [
+    {
+      "displayName": "Dialog Demo",
+      "description": "Modal pixel dialogs snapped to the top, middle and bottom of the screen. Press 1-4 to open them; Enter or click to close.",
+      "path": "Samples~/Dialog Demo"
+    },
+    {
+      "displayName": "Dialog Styles",
+      "description": "Four dialog looks made as prefab variants: Sierra-style black and white, fantasy parchment, green terminal and midnight gold, showing colours, borders, rounded and cut corners, shadows, title bars and fonts.",
+      "path": "Samples~/Dialog Styles"
+    }
+  ]
+}

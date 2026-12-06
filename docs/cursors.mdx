@@ -1,0 +1,33 @@
+---
+title: "Cursors"
+description: "Pixel-art mouse cursors at exactly the canvas's pixel size."
+---
+
+`PixelCursors` draws the mouse cursor so one art pixel is one simulated pixel: as the canvas scales
+up, so does the cursor. The package includes **Arrow**, **Hand**, **Text** and **Zoom** cursors in
+`Cursors/`.
+
+## Setup
+
+1. Add **PixelCursors** to any object in the scene.
+2. Under **Cursors**, add an entry for each shape. Set its **Texture** (from `Cursors/`) and its
+   **Hotspot**, the click point in art pixels from the top-left, such as the arrow's tip.
+3. Leave **Mode** on **Software** unless you need a lag-free OS cursor. Software mode always draws at
+   the exact pixel size. Hardware cursors can be drawn at the wrong size on Retina Macs.
+
+<Note>
+  Cursor art in any folder named `Cursors` is imported readable and point-filtered automatically.
+</Note>
+
+## Changing the cursor
+
+```csharp
+PixelCursors.Set(PixelCursorShape.Hand);   // show a shape
+PixelCursors.Clear();                      // back to the default shape
+```
+
+To switch shape while the pointer is over a UI element, add **PixelCursorHover** to it and choose a
+shape. This needs an EventSystem in the scene and a Graphic with **Raycast Target** on the element.
+
+Dialogs hide the cursor while they're open, until the mouse moves. Turn that off with **Hide Cursor**
+on `PixelDialog`.

@@ -1,0 +1,49 @@
+---
+title: "Fonts"
+description: "Bundled pixel fonts, and how to bake your own."
+---
+
+## Bundled fonts
+
+Each font in `Fonts/` comes with a ready-made crisp TextMeshPro asset (`<name> Pixel.asset`). All of
+them can be used in commercial games.
+
+| Font | Author | License | Credit |
+|---|---|---|---|
+| **m5x7** (default) | Daniel Linssen | CC0 1.0 | Appreciated |
+| **Pixel Operator** | Jayvee Enaguas | CC0 1.0 | Appreciated |
+| **Dogica** | Roberto Mocci | SIL OFL 1.1 | Required |
+| **Northrup** | novov | SIL OFL 1.1 | Appreciated |
+| **Atai** | novov | SIL OFL 1.1 | Appreciated |
+| **Ancient Computer** | novov | SIL OFL 1.1 | Appreciated |
+| **Alagard** | Hewett Tsoi | Free with credit | Required |
+
+The full license texts are next to each font, and in the package's *Third Party Notices*.
+
+## Using a font
+
+- **Whole canvas:** set **Font** on the Pixel Canvas. Text without its own font uses it.
+- **One piece of text:** set **Font Override** on its `PixelText`.
+- **A title bar:** set **Title Font** on the `PixelBox`.
+
+To make text bigger, use **Font Scale** on `PixelText` (2×, 3× and so on), not TextMeshPro's font size.
+That keeps glyphs on the pixel grid.
+
+## Bake your own
+
+<Steps>
+  <Step title="Import the font">
+    Add a pixel font's `.ttf` or `.otf` to your project's `Assets` folder.
+  </Step>
+  <Step title="Bake it">
+    Select it in the Project window. The **Bitbox UI Pixel Font** section at the top of the Inspector
+    shows the detected pixel grid. Press **Bake Pixel Font Asset**.
+  </Step>
+  <Step title="Use it">
+    `<name> Pixel.asset` appears next to the font. Pick it in any font field. After changing the font
+    file, press **Rebake**: the asset updates in place and references keep working.
+  </Step>
+</Steps>
+
+You can select several fonts and bake them at once. If the glyphs don't line up on a pixel grid, the
+Inspector warns that it may not be a pixel font.

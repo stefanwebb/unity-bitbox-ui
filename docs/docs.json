@@ -1,0 +1,57 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "linden",
+  "name": "Bitbox UI",
+  "description": "Crisp pixel-art dialogs, fonts and cursors for Unity.",
+  "colors": {
+    "primary": "#B7791F",
+    "light": "#F2B33D",
+    "dark": "#8A5A12"
+  },
+  "favicon": "/favicon.svg",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "fonts": {
+    "heading": {
+      "family": "Pixelify Sans"
+    },
+    "body": {
+      "family": "Inter"
+    }
+  },
+  "appearance": {
+    "default": "dark"
+  },
+  "background": {
+    "decoration": "grid",
+    "color": {
+      "light": "#FBF8F1",
+      "dark": "#14182E"
+    }
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get started",
+        "pages": ["index", "quickstart"]
+      },
+      {
+        "group": "Guides",
+        "pages": ["dialogs", "pixel-canvas", "fonts", "cursors"]
+      }
+    ]
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/stefanwebb/unity-bitbox-ui"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/stefanwebb/unity-bitbox-ui"
+    }
+  }
+}

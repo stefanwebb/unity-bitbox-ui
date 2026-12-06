@@ -1,0 +1,60 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace BitboxUI
+{
+    /// <summary>
+    /// Shared bookkeeping for modal UI (dialogs, text input): which are open, suspending the game
+    /// (<c>Time.timeScale = 0</c>) while any of them asks for it, and restoring the previous time scale
+    /// when the last one closes. Gameplay input should check <see cref="InputBlocked"/>.
+    /// </summary>
+    public static class PixelModal
+    {
+        static readonly HashSet<object> Open = new HashSet<object>();
+        static readonly HashSet<object> Suspending = new HashSet<object>();
+        static float _savedTimeScale = 1f;
+
+        /// <summary>True while any modal UI is open.</summary>
+        public static bool AnyOpen => Open.Count > 0;
+
+        /// <summary>Frame on which a modal last consumed a dismiss click/key.</summary>
+        public static int DismissFrame { get; private set; } = -1;
+
+        /// <summary>True when gameplay should ignore input: a modal is open, or one was just dismissed by
+        /// this frame's click/key (so that input doesn't also act on the game).</summary>
+        public static bool InputBlocked => AnyOpen || DismissFrame == Time.frameCount;
+
+        /// <summary>Register <paramref name="owner"/> as open; with <paramref name="suspend"/>, pause the game.</summary>
+        public static void Begin(object owner, bool suspend)
+        {
+            if (!Open.Add(owner)) return;
+            if (!suspend) return;
+            if (Suspending.Count == 0)
+            {
+                _savedTimeScale = Time.timeScale;
+                Time.timeScale = 0f;
+            }
+            Suspending.Add(owner);
+        }
+
+        /// <summary>Unregister <paramref name="owner"/>; the game resumes when no suspending modal remains.</summary>
+        public static void End(object owner)
+        {
+            if (!Open.Remove(owner)) return;
+            if (Suspending.Remove(owner) && Suspending.Count == 0) Time.timeScale = _savedTimeScale;
+        }
+
+        /// <summary>Note that this frame's click/key dismissed a modal.</summary>
+        public static void MarkDismissed() => DismissFrame = Time.frameCount;
+
+        // Statics survive entering Play mode when domain reload is disabled; start each session clean.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Open.Clear();
+            Suspending.Clear();
+            _savedTimeScale = 1f;
+            DismissFrame = -1;
+        }
+    }
+}
