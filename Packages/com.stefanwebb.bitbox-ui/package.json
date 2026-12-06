@@ -1,6 +1,6 @@
 {
   "name": "com.stefanwebb.bitbox-ui",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "displayName": "Bitbox UI",
   "description": "Pixel-perfect UI for uGUI: crisp bitmap pixel fonts for TextMeshPro, integer-scaled pixel canvases, pixel-art boxes, dialogs, modals, text input, and pixel cursors.",
   "unity": "6000.0",

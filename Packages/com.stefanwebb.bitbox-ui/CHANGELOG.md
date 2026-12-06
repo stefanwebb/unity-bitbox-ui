@@ -4,6 +4,13 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-06
+
+### Fixed
+- The Notice prefab and the Dialog Styles sample's Sierra, Fantasy, Terminal and LucasArts variants
+  now store their one-line height too, finishing 1.0.2's fix: every dialog prefab matches its text in
+  the Scene view as soon as it's added, instead of showing an extra line until it refits.
+
 ## [1.0.2] - 2026-12-05
 
 ### Fixed
