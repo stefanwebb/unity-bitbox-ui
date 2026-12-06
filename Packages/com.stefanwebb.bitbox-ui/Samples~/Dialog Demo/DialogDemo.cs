@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,6 +9,8 @@ namespace BitboxUI.Samples
     /// bottom of the screen:
     ///   1 / 2 / 3 — open the top / middle / bottom dialog
     ///   4         — open all three in turn
+    ///   5         — stream a reply into the bottom dialog a few words at a time (PixelDialog.Append),
+    ///               like text from a language model or speech-to-text
     ///   Enter or left-click — close the open dialog
     ///
     /// The dialogs are instances of the package's prefabs (Dialog, Notice and RPG Text Box), each a
@@ -40,6 +43,16 @@ namespace BitboxUI.Samples
         [Tooltip("Shown in the bottom dialog's title bar, like a speaker's name in an RPG.")]
         [SerializeField] string bottomSpeaker = "Narrator";
 
+        [Tooltip("Typed into the bottom dialog a few words at a time when you press 5.")]
+        [TextArea(3, 8)]
+        [SerializeField] string streamedMessage =
+            "STREAMED: this reply arrives a few words at a time, like text from a language model or live " +
+            "speech-to-text. Each piece is added with PixelDialog.Append and typed out as it comes in. The box " +
+            "grows a line at a time up to its Max Lines, then scrolls to keep the newest line in view.";
+
+        [Tooltip("Shown in the bottom dialog's title bar while streaming.")]
+        [SerializeField] string streamedSpeaker = "Assistant";
+
         [Tooltip("Show a welcome message in the middle dialog when the scene starts.")]
         [SerializeField] bool welcomeOnStart = true;
 
@@ -65,6 +78,7 @@ namespace BitboxUI.Samples
             else if (Pressed(kb.digit2Key, kb.numpad2Key)) Open(middleDialog, middleMessage);
             else if (Pressed(kb.digit3Key, kb.numpad3Key)) OpenBottom();
             else if (Pressed(kb.digit4Key, kb.numpad4Key)) OpenInTurn();
+            else if (Pressed(kb.digit5Key, kb.numpad5Key)) OpenStreamed();
         }
 
         /// <summary>Top, then middle, then bottom: each opens once the previous one has closed.</summary>
@@ -78,6 +92,29 @@ namespace BitboxUI.Samples
         {
             if (bottomDialog) bottomDialog.Title = bottomSpeaker;   // e.g. who's speaking
             Open(bottomDialog, bottomMessage);
+        }
+
+        /// <summary>Open the bottom dialog empty and stream <see cref="streamedMessage"/> into it.</summary>
+        public void OpenStreamed()
+        {
+            if (!bottomDialog) return;
+            bottomDialog.Title = streamedSpeaker;
+            bottomDialog.Open("");
+            StartCoroutine(Stream(bottomDialog, streamedMessage));
+        }
+
+        /// <summary>Append one to three words at a time at irregular intervals, as a network stream would.</summary>
+        static IEnumerator Stream(PixelDialog dialog, string message)
+        {
+            string[] words = message.Split(' ');
+            for (int i = 0; i < words.Length && dialog.IsOpen;)
+            {
+                yield return new WaitForSecondsRealtime(Random.Range(0.05f, 0.3f));   // the game is paused
+                int n = Mathf.Min(Random.Range(1, 4), words.Length - i);
+                string chunk = string.Join(" ", words, i, n);
+                dialog.Append(i == 0 ? chunk : " " + chunk);
+                i += n;
+            }
         }
 
         static void Open(PixelDialog dialog, string message, System.Action onClosed = null)

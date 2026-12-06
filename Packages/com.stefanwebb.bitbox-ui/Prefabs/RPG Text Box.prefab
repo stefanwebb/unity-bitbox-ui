@@ -288,6 +288,10 @@ PrefabInstance:
       value: -16
       objectReference: {fileID: 0}
     - target: {fileID: 7351365274179196859, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
+      propertyPath: maxLines
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 7351365274179196859, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
       propertyPath: minLines
       value: 3
       objectReference: {fileID: 0}
@@ -297,8 +301,39 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2197405378728723551, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 3931564915258056734}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4860109817726817389, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5706033687711848826}
   m_SourcePrefab: {fileID: 100100000, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
+--- !u!1 &4365651252986823615 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4860109817726817389, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}
+  m_PrefabInstance: {fileID: 9216472112392968146}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5706033687711848826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4365651252986823615}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72aeae964b55c4436ad42666dce7b475, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BitboxUI::BitboxUI.PixelTypewriter
+  text: {fileID: 0}
+  charactersPerSecond: 40
+  sentencePause: 0.25
+  clausePause: 0.08
+  maxLag: 1.5
+  onCharacterTyped:
+    m_PersistentCalls:
+      m_Calls: []
+  onCaughtUp:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!224 &7032859012438856589 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 2197405378728723551, guid: f44a0a8bee4b24c6a924de889d1e00a7, type: 3}

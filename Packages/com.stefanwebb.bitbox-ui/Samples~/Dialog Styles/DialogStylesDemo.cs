@@ -7,7 +7,7 @@ namespace BitboxUI.Samples
     /// Bitbox UI dialog styles demo. Each style is a prefab variant of the package's Dialog prefab
     /// (in this sample's folder) that only changes how the box looks: colours, border thickness,
     /// corners, drop shadow, title bar and fonts.
-    ///   1 – 4               — open a style
+    ///   1 – 9               — open a style
     ///   Enter or left-click — close it
     /// </summary>
     public class DialogStylesDemo : MonoBehaviour
@@ -37,10 +37,14 @@ namespace BitboxUI.Samples
             var kb = Keyboard.current;
             if (kb == null) return;
 
-            if (kb.digit1Key.wasPressedThisFrame || kb.numpad1Key.wasPressedThisFrame) Open(0);
-            else if (kb.digit2Key.wasPressedThisFrame || kb.numpad2Key.wasPressedThisFrame) Open(1);
-            else if (kb.digit3Key.wasPressedThisFrame || kb.numpad3Key.wasPressedThisFrame) Open(2);
-            else if (kb.digit4Key.wasPressedThisFrame || kb.numpad4Key.wasPressedThisFrame) Open(3);
+            for (int i = 0; i < styles.Length && i < 9; i++)
+            {
+                if (kb[Key.Digit1 + i].wasPressedThisFrame || kb[Key.Numpad1 + i].wasPressedThisFrame)
+                {
+                    Open(i);
+                    break;
+                }
+            }
         }
 
         /// <summary>Open style <paramref name="index"/> (0-based).</summary>

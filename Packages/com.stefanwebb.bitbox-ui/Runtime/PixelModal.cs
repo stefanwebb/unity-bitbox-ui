@@ -37,6 +37,26 @@ namespace BitboxUI
             Suspending.Add(owner);
         }
 
+        /// <summary>
+        /// Change whether open modal <paramref name="owner"/> pauses the game, e.g. when its Suspend Game
+        /// setting is toggled while it's showing.
+        /// </summary>
+        public static void SetSuspending(object owner, bool suspend)
+        {
+            if (!Open.Contains(owner)) return;
+            if (suspend)
+            {
+                if (Suspending.Contains(owner)) return;
+                if (Suspending.Count == 0)
+                {
+                    _savedTimeScale = Time.timeScale;
+                    Time.timeScale = 0f;
+                }
+                Suspending.Add(owner);
+            }
+            else if (Suspending.Remove(owner) && Suspending.Count == 0) Time.timeScale = _savedTimeScale;
+        }
+
         /// <summary>Unregister <paramref name="owner"/>; the game resumes when no suspending modal remains.</summary>
         public static void End(object owner)
         {

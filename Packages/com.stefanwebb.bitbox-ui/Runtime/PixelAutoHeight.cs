@@ -126,7 +126,7 @@ namespace BitboxUI
         }
 
         /// <summary>Height of one line in simulated pixels, matching TMP's own layout.</summary>
-        static float LineHeight(TextMeshProUGUI tmp)
+        internal static float LineHeight(TextMeshProUGUI tmp)
         {
             TMP_FontAsset font = tmp.font;
             if (!font || font.faceInfo.pointSize <= 0f) return 0f;

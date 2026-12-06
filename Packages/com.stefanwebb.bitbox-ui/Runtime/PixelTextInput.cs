@@ -23,7 +23,8 @@ namespace BitboxUI
         [Tooltip("Shown before the typed text.")]
         [SerializeField] string prompt = "> ";
         [SerializeField, Min(1)] int maxLength = 200;
-        [Tooltip("Pause the game (Time.timeScale = 0) while the input is open.")]
+        [Tooltip("Pause the game (Time.timeScale = 0) while the input is open. Off = the game keeps running; " +
+                 "gameplay input checking PixelModal.InputBlocked is still blocked.")]
         [SerializeField] bool suspendGame = true;
         [Tooltip("Print the text to the Console on Enter.")]
         [SerializeField] bool logToConsole = true;
@@ -36,6 +37,13 @@ namespace BitboxUI
 
         /// <summary>True from Open until the box has finished closing.</summary>
         public bool IsOpen { get; private set; }
+
+        /// <summary>Pause the game while open (on by default). Takes effect at once, even while open.</summary>
+        public bool SuspendGame
+        {
+            get => suspendGame;
+            set { suspendGame = value; if (IsOpen) PixelModal.SetSuspending(this, value); }
+        }
 
         /// <summary>The typed text (without prompt or caret).</summary>
         public string Value => _sb.ToString();

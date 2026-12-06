@@ -26,13 +26,23 @@
   "samples": [
     {
       "displayName": "Dialog Demo",
-      "description": "Modal pixel dialogs snapped to the top, middle and bottom of the screen. Press 1-4 to open them; Enter or click to close.",
+      "description": "Modal pixel dialogs snapped to the top, middle and bottom of the screen, and a reply streamed into a typewriter dialog. Press 1-5; Enter or click to close.",
       "path": "Samples~/Dialog Demo"
     },
     {
       "displayName": "Dialog Styles",
-      "description": "Four dialog looks made as prefab variants: Sierra-style black and white, fantasy parchment, green terminal and midnight gold, showing colours, borders, rounded and cut corners, shadows, title bars and fonts.",
+      "description": "Five dialog looks made as prefab variants: Sierra-style black and white, fantasy parchment, green terminal, midnight gold and LucasArts-style text with no box, showing colours, borders, rounded and cut corners, shadows, title bars and fonts.",
       "path": "Samples~/Dialog Styles"
+    },
+    {
+      "displayName": "Text Input",
+      "description": "Start typing and a centred input box opens with what you type. Enter prints it to the Console; Esc closes the box. No code: PixelTextInput plus TypeToOpen.",
+      "path": "Samples~/Text Input"
+    },
+    {
+      "displayName": "Speech Follow",
+      "description": "LucasArts-style speech text that follows a walking pixel-art character (PixelFollow). Click or Enter for the next line; P switches between following and pinned.",
+      "path": "Samples~/Speech Follow"
     }
   ]
 }

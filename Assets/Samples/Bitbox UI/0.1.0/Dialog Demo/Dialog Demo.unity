@@ -214,6 +214,8 @@ MonoBehaviour:
 
     4  In turn
 
+    5  Streamed
+
 
     Enter or click to close'
   m_isRightToLeft: 0
@@ -469,6 +471,7 @@ MonoBehaviour:
   fillColor: {r: 0.078431375, g: 0.09411765, b: 0.18039216, a: 1}
   padding: 2
   cutCorners: 0
+  cornerRadius: 0
   shadow: 0
   shadowOffset: {x: 2, y: 2}
   shadowColor: {r: 0, g: 0, b: 0, a: 0.5}
@@ -882,6 +885,8 @@ MonoBehaviour:
   middleMessage: 'MIDDLE: centred on the screen, so it opens outward from its centre line. While a dialog is open the game is paused (Time.timeScale = 0).'
   bottomMessage: 'BOTTOM: snapped to the bottom edge, like a classic RPG text box. It grows upward, so long messages never run off the screen.'
   bottomSpeaker: Narrator
+  streamedMessage: 'STREAMED: this reply arrives a few words at a time, like text from a language model or live speech-to-text. Each piece is added with PixelDialog.Append and typed out as it comes in. The box grows a line at a time up to its Max Lines, then scrolls to keep the newest line in view.'
+  streamedSpeaker: Assistant
   welcomeOnStart: 1
   welcomeMessage: Welcome to Bitbox UI! Press 1, 2 or 3 to open a dialog snapped to the top, middle or bottom of the screen, or 4 to see all three in turn. Press Enter or click to close.
 --- !u!4 &1153855202
@@ -1044,7 +1049,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4278190080
   m_fontColor: {r: 0, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3

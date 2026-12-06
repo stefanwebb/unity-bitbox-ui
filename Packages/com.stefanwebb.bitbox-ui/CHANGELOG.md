@@ -16,9 +16,14 @@ All notable changes to this package are documented here. The format follows
 - Pixel Canvas prefab; the *Pixel Canvas* menu item places it. The canvas's layout-driven rects are
   marked as driven, so instances don't record them as overrides or dirty the scene on resize.
 - PixelDock: snaps a box to the top, middle or bottom of the screen.
+- PixelFollow: keeps a box above a point in the world, such as a speaking character, with fit-to-text width.
 - PixelBox: Corner Radius for pixel-stepped rounded corners (the drop shadow follows the curve).
-- PixelDialog: Hide On Start option and a Title property (e.g. for a speaker's name).
+- PixelDialog: Hide On Start option, a Title property (e.g. for a speaker's name) and Append.
+- SuspendGame property on PixelDialog and PixelTextInput, changeable while open (PixelModal.SetSuspending).
+- PixelTypewriter: types dialog text out, including text appended while streaming; the RPG Text Box uses it.
 - Dialog Demo sample: dialogs snapped to the top, middle and bottom of the screen, built from the prefabs, including the canvas.
-- Dialog Styles sample: four dialog looks made as prefab variants.
+- Dialog Styles sample: five dialog looks made as prefab variants, including LucasArts-style text with no box.
+- Speech Follow sample: LucasArts-style text following a walking character.
+- Text Input sample: type to open an input box; Enter prints to the Console, Esc closes.
 - Pixel Canvas default resolution is 426×240 (16:9).
 - Bundled pixel fonts: m5x7, Pixel Operator, Dogica, Northrup, Atai, Ancient Computer, Alagard, with their licenses.

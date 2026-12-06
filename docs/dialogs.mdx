@@ -12,7 +12,7 @@ Add a dialog with *GameObject > UI > Bitbox UI*, or drag one from `Prefabs/` ont
 |---|---|---|
 | **Dialog** | Plain box | Middle |
 | **Notice** | Title bar and drop shadow | Middle |
-| **RPG Text Box** | Speaker title, cut corners, at least three lines | Bottom |
+| **RPG Text Box** | Speaker title, cut corners, typewriter text, three to four lines | Bottom |
 
 Each dialog is a `PixelBox` with auto-height text, a grow-in animation (`PixelBoxAnimator`), the modal
 behaviour (`PixelDialog`) and a `PixelDock`. Dialogs must sit inside a [Pixel Canvas](/pixel-canvas),
@@ -33,9 +33,40 @@ To keep your own controls from reacting to that same key or click, check
 
 | PixelDialog setting | Default | What it does |
 |---|---|---|
-| **Suspend Game** | On | Pause the game while open. |
+| **Suspend Game** | On | Pause the game while open. Off keeps the game running (gameplay input checking `PixelModal.InputBlocked` is still blocked). Change it from code with `dialog.SuspendGame`, even while open. |
 | **Hide Cursor** | On | Hide the mouse cursor until it moves. Needs [PixelCursors](/cursors). |
 | **Hide On Start** | On | Keep the dialog visible in the Scene view while you edit, and hide it when play starts. |
+
+## Typewriter
+
+<Frame>
+  <img src="/images/typewriter.png" alt="An RPG text box showing the last four lines of a streamed reply" />
+</Frame>
+
+Add **PixelTypewriter** to a dialog to type its text out. The RPG Text Box already has one.
+
+```csharp
+dialog.Open("The ferry is late again.");  // typed out once the box has grown in
+dialog.Append(" You wait.");               // types only the new part
+```
+
+The first Enter or click shows the rest of the text, and the next one closes the dialog.
+
+- **Resizing:** the box is sized for all the text it has received, so a new message takes its final
+  size at once and types into it, and words never jump to the next line. Appended text grows the box a
+  line at a time. At **Max Lines** (on `PixelAutoHeight`) it stops growing and scrolls to keep the line
+  being typed in view.
+- **Streaming:** for a language model or speech-to-text, call `Open("")`, then `Append` each piece as
+  it arrives. If text arrives faster than it's typed, typing speeds up so it's never more than
+  **Max Lag** seconds behind. Press 5 in the Dialog Demo sample to see it.
+
+| PixelTypewriter setting | Default | What it does |
+|---|---|---|
+| **Characters Per Second** | 40 | Typing speed. |
+| **Sentence Pause / Clause Pause** | 0.25 / 0.08 | Extra seconds after `. ! ?` and `, ; :`. |
+| **Max Lag** | 1.5 | Longest the typing may fall behind streamed text. 0 to never speed up. |
+| **On Character Typed** | | Event per character, e.g. for a blip sound. |
+| **On Caught Up** | | Event when all received text has been typed. |
 
 ## Docking
 
@@ -52,6 +83,38 @@ edge as the text gets longer.
 | **Position** | Top, Middle or Bottom. |
 | **Margin** | Gap from the docked edge, in simulated pixels. |
 | **Width** | Width in simulated pixels. 0 spans the screen, minus the margin on each side. |
+
+## Following a character
+
+<Frame>
+  <img src="/images/follow.png" alt="Yellow speech text above a walking pixel-art character" />
+</Frame>
+
+Add **PixelFollow** to a dialog to place it above a point in the world, such as a speaking
+character's head, instead of docking it.
+
+```csharp
+speech.GetComponent<PixelFollow>().Follow(speaker, new Vector3(0f, 1.5f, 0f));  // offset to the head
+```
+
+The box's bottom centre sits **Gap** pixels above the point, so it grows upward as text is added. It
+moves in whole pixels, and only once the target has moved a full pixel, so the text doesn't shimmer.
+It stays **Margin** pixels inside the screen, pinned to the top edge if there's no room above, and
+hides while the target is behind the camera. While it has a target it takes over from a `PixelDock`.
+Clear the target to hand the box back.
+
+| Setting | What it does |
+|---|---|
+| **Target / World Offset** | What to stand above, and the offset to the point, e.g. the head. |
+| **Camera** | Camera that sees the target. Empty uses the main camera. |
+| **Mode** | **Follow** keeps tracking the target. **Pin On Show** places the box when it appears or the target changes. |
+| **Fit Width To Text / Max Width** | Size the box to its text, so short lines get a narrow box. Longer text wraps at the max width. |
+
+<Tip>
+  Match the pixel grids so text and sprites line up: set the camera's orthographic size to the
+  canvas height ÷ (2 × the sprites' pixels per unit), e.g. 240 ÷ 32 = 7.5 at 16 pixels per unit.
+  The **Speech Follow** sample is set up this way.
+</Tip>
 
 ## Styling
 
@@ -74,12 +137,23 @@ Everything about the look is set on the dialog's `PixelBox`, so no art is needed
 | **Shadow** | Drop shadow with an offset and colour. It follows rounded corners. |
 | **Title Bar** | A bar in the border colour with optional text, alignment, colour and font. |
 
-Set the body text's colour and font on the `PixelText` under **Content**.
+Set the body text's colour, font and alignment on the `PixelText` under **Content** (alignment is on
+its TextMeshPro component). Title text has its own **Title Alignment** on the `PixelBox`.
+
+### Text only
+
+<Frame caption="LucasArts">
+  <img src="/images/style-lucasarts.png" alt="Centred yellow text with no box around it" />
+</Frame>
+
+For text with no box, in the style of LucasArts adventure games, set **Border Thickness** to 0, turn
+off **Fill**, and leave **Shadow** and **Title Bar** off. Only the text is drawn. Centre it on its
+`PixelText` and give each speaker their own colour.
 
 <Tip>
   Prefabs in an installed package are read-only. Right-click a dialog prefab and choose
   *Create > Prefab Variant*, then restyle the variant. Variants keep receiving fixes from package
-  updates. The **Dialog Styles** sample contains the four variants above, ready to copy.
+  updates. The **Dialog Styles** sample contains all five looks on this page, ready to copy.
 </Tip>
 
 <Note>
@@ -98,3 +172,4 @@ input.Open();
 ```
 
 Add `TypeToOpen` to an always-active object to open the input as soon as the player starts typing.
+The **Text Input** sample sets this up with no code.

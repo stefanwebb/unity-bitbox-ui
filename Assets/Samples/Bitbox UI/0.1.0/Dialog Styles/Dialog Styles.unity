@@ -207,7 +207,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 0, y: 0.5}
   m_AnchoredPosition: {x: 4, y: 0}
-  m_SizeDelta: {x: 72, y: 114}
+  m_SizeDelta: {x: 72, y: 138}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &474699011
 MonoBehaviour:
@@ -907,6 +907,119 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 398640297954005747, guid: 1325962d6788e48038744671f7edce9c, type: 3}
   m_PrefabInstance: {fileID: 1517619632}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1548199046
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1981736310}
+    m_Modifications:
+    - target: {fileID: 845898128496058111, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_Name
+      value: LucasArts Dialog
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+--- !u!114 &1548199047 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6116724953748237231, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+  m_PrefabInstance: {fileID: 1548199046}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ab98b0e45e0444d0b07ab1d9588d139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BitboxUI::BitboxUI.PixelDialog
+--- !u!224 &1548199048 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6246896685461180109, guid: ea22eb50c449e4967b8eb8e326789f16, type: 3}
+  m_PrefabInstance: {fileID: 1548199046}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1789341049
 GameObject:
   m_ObjectHideFlags: 0
@@ -1161,13 +1274,15 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '1  Sierra
+  m_text: '1 Sierra
 
-    2  Fantasy
+    2 Fantasy
 
-    3  Terminal
+    3 Terminal
 
-    4  Midnight
+    4 Midnight
+
+    5 LucasArts
 
 
     Enter or click to close'
@@ -1288,6 +1403,8 @@ MonoBehaviour:
     message: 'TERMINAL: green on black in the Ancient Computer Code font, with no title bar.'
   - dialog: {fileID: 1517619633}
     message: 'MIDNIGHT: a thick gold border with large rounded corners, a centred title and a drop shadow.'
+  - dialog: {fileID: 1548199047}
+    message: 'LUCASARTS: just the text, with no border or fill, centred and coloured for whoever is speaking, like a classic point-and-click adventure.'
   openFirstOnStart: 1
 --- !u!4 &1820147011
 Transform:
@@ -1414,6 +1531,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2140491467874999293, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1517619634}
+    - targetCorrespondingSourceObject: {fileID: 2140491467874999293, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1548199048}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6677967319d7049128796e4fb9b2008b, type: 3}
 --- !u!224 &1981736310 stripped

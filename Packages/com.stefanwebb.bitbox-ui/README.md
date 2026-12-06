@@ -66,7 +66,7 @@ to the top, middle or bottom of the screen.
 |---|---|---|
 | **Dialog** | Plain box | Middle |
 | **Notice** | Title bar ("Notice") and drop shadow; a variant of Dialog | Middle |
-| **RPG Text Box** | Speaker title bar, cut corners, at least three lines; a variant of Dialog | Bottom |
+| **RPG Text Box** | Speaker title bar, cut corners, typewriter text, three to four lines; a variant of Dialog | Bottom |
 
 - **Adding one:** use *GameObject > UI > Bitbox UI > Dialog / Notice / RPG Text Box*, which places it
   on the Pixel Canvas (and creates one if needed), or drag the prefab onto the canvas's **Display**
@@ -75,6 +75,15 @@ to the top, middle or bottom of the screen.
 - **Showing one:** `dialog.Open("Hello!")`. Set `dialog.Title = "Old Man"` first to change the title
   bar text, e.g. the speaker's name. **Hide On Start** (on by default) keeps the dialog visible in
   the Scene view while you edit and hides it when play starts.
+- **Typewriter:** add `PixelTypewriter` to type the text out (the RPG Text Box has one). `Open` types a
+  new message; `dialog.Append(more)` types just the added text, e.g. a streamed reply from a language
+  model or speech-to-text. The box fits all text received so far and, at its Max Lines, scrolls to keep
+  the line being typed in view. The first Enter or click finishes the typing; the next closes.
+- **Following a character:** add `PixelFollow` to place the box above a point in the world, such as a
+  speaker's head (`follow.Follow(speaker, offset)`). It moves in whole pixels without shimmer, stays on
+  screen, can fit its width to the text, and takes over from `PixelDock` while it has a target.
+- **Not pausing:** turn off **Suspend Game** on `PixelDialog` or `PixelTextInput` (or set
+  `SuspendGame` from code, even while open) to keep the game running behind the box.
 - **Moving one:** change **Position** (Top / Middle / Bottom), **Margin** and **Width** on its
   `PixelDock`. Width 0 spans the screen, less the margin on each side.
 - **Look:** on the `PixelBox`, set border thickness and colour, fill colour, padding, **Corner Radius**
@@ -92,10 +101,14 @@ to the top, middle or bottom of the screen.
 
 - **Dialog Demo**: modal dialogs snapped to the top, middle and bottom of the screen. Import it from
   *Package Manager > Bitbox UI > Samples*, open `Dialog Demo.unity` and press Play: 1, 2 or 3 opens a
-  dialog, 4 opens all three in turn, and Enter or a click closes it.
-- **Dialog Styles**: four looks built as prefab variants of the Dialog prefab (Sierra-style black and
-  white, fantasy parchment, green terminal, midnight gold). Press 1 to 4 to open each one. Copy a
-  variant to start your own style.
+  dialog, 4 opens all three in turn, 5 streams a reply into the bottom dialog, and Enter or a click closes it.
+- **Dialog Styles**: five looks built as prefab variants of the Dialog prefab (Sierra-style black and
+  white, fantasy parchment, green terminal, midnight gold, and LucasArts-style text with no box).
+  Press 1 to 5 to open each one. Copy a variant to start your own style.
+- **Text Input**: start typing and a centred input box opens with what you type. Enter prints it to
+  the Console; Esc closes it. Built from `PixelTextInput` and `TypeToOpen`, with no code.
+- **Speech Follow**: LucasArts-style speech that follows a walking character (`PixelFollow`). Click or
+  press Enter for the next line; P switches between following and pinned.
 
 ## Fonts
 

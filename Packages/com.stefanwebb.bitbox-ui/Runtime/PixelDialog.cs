@@ -20,7 +20,8 @@ namespace BitboxUI
     {
         [Tooltip("Where the message goes. Empty = first PixelText in the box's Content.")]
         [SerializeField] PixelText text;
-        [Tooltip("Pause the game (Time.timeScale = 0) while the dialog is open.")]
+        [Tooltip("Pause the game (Time.timeScale = 0) while the dialog is open. Off = the game keeps running; " +
+                 "gameplay input checking PixelModal.InputBlocked is still blocked.")]
         [SerializeField] bool suspendGame = true;
         [Tooltip("Hide the mouse cursor when the dialog opens, until the mouse is next moved (needs PixelCursors).")]
         [SerializeField] bool hideCursor = true;
@@ -30,6 +31,13 @@ namespace BitboxUI
 
         /// <summary>True from Open until the box has finished closing.</summary>
         public bool IsOpen { get; private set; }
+
+        /// <summary>Pause the game while open (on by default). Takes effect at once, even while open.</summary>
+        public bool SuspendGame
+        {
+            get => suspendGame;
+            set { suspendGame = value; if (IsOpen) PixelModal.SetSuspending(this, value); }
+        }
 
         /// <summary>True while any modal UI (dialog, text input) is open. See <see cref="PixelModal"/>.</summary>
         public static bool AnyOpen => PixelModal.AnyOpen;
@@ -62,11 +70,20 @@ namespace BitboxUI
             }
         }
 
-        /// <summary>Show <paramref name="message"/> and suspend the game until dismissed.</summary>
+        /// <summary>The <see cref="PixelTypewriter"/> on this dialog, if it has an enabled one.</summary>
+        public PixelTypewriter Typewriter => TryGetComponent(out PixelTypewriter tw) && tw.enabled ? tw : null;
+
+        /// <summary>
+        /// Show <paramref name="message"/> and suspend the game until dismissed. With a
+        /// <see cref="PixelTypewriter"/>, the message is typed out once the box has grown in.
+        /// </summary>
         public void Open(string message, Action onClosed = null)
         {
-            var t = Target;
-            if (t) t.Value = message;
+            var tw = Typewriter;
+            if (!_animator) TryGetComponent(out _animator);
+            bool appearing = !gameObject.activeSelf || (_animator && !_animator.IsShown);
+            if (tw) tw.Play(message, appearing && _animator ? _animator.AppearDuration : 0f);
+            else if (Target) Target.Value = message;
             _onClosed = onClosed;
             _openedFrame = Time.frameCount;
             _closing = false;
@@ -79,7 +96,6 @@ namespace BitboxUI
 
             if (hideCursor) PixelCursors.HideUntilMoved();
 
-            if (!_animator) TryGetComponent(out _animator);
             if (_animator)
             {
                 _animator.onHidden.RemoveListener(Finish);
@@ -87,6 +103,17 @@ namespace BitboxUI
                 _animator.Show();
             }
             else gameObject.SetActive(true);
+        }
+
+        /// <summary>
+        /// Add <paramref name="more"/> to the end of the message, e.g. the next piece of a streamed reply.
+        /// With a <see cref="PixelTypewriter"/> only the new text is typed out.
+        /// </summary>
+        public void Append(string more)
+        {
+            var tw = Typewriter;
+            if (tw) tw.Append(more);
+            else if (Target) Target.Value += more;
         }
 
         /// <summary>Close (as if the player dismissed it).</summary>
@@ -116,7 +143,9 @@ namespace BitboxUI
             if (enter || click)
             {
                 PixelModal.MarkDismissed();
-                Close();
+                var tw = Typewriter;
+                if (tw && tw.IsTyping) tw.Complete();   // first press finishes the typing
+                else Close();
             }
         }
 
