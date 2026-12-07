@@ -47,5 +47,5 @@ mode and font on the variant, and use it in every scene.
 
 The EventSystem is Unity's dispatcher for pointer and keyboard events on UI, and a scene needs exactly
 one. It isn't part of the canvas prefab. Dialogs and text input don't need it, because they read the
-Input System directly. Only [PixelCursorHover](/cursors) does, and only with **Pointer Events** detection. The Pixel Canvas menu item adds one when
+Input System directly. [Buttons](/buttons) need it, and so does [PixelCursorHover](/cursors) with **Pointer Events** detection. The Pixel Canvas and Button menu items add one when
 it's missing.

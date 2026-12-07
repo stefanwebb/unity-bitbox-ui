@@ -40,6 +40,7 @@ namespace BitboxUI
             if (!input || input.IsOpen || PixelModal.InputBlocked) return;
             if (char.IsControl(c) || char.IsWhiteSpace(c)) return;
             if (PixelTextInput.Shortcut(_keyboard)) return;
+            if (PixelConsole.ToggleKeyHeld(_keyboard)) return;   // the character of a console's toggle key
             input.Open(c.ToString());
         }
     }

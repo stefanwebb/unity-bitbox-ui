@@ -1,0 +1,105 @@
+---
+title: "Layout"
+description: "Line elements up in rows and columns, and centre them on the screen, on whole pixels."
+---
+
+Layout uses the hierarchy. A parent with a **PixelStack** lines up its children in a row or a column.
+A **PixelAnchor** on that parent places it on the screen, such as in the middle. Everything lands on
+whole simulated pixels.
+
+```text
+SafeArea
+└── Buttons            PixelAnchor (Center, Middle) + PixelStack (Row, Fit To Content, Spacing 4)
+    ├── Play           PixelBox + PixelText
+    ├── Options        PixelBox + PixelText
+    └── Quit           PixelBox + PixelText
+```
+
+## Three buttons side by side in the middle of the screen
+
+Choose *GameObject > UI > Bitbox UI > Row*. It adds an empty stack, centred, under the selected object
+or the canvas's SafeArea. Then add three boxes or buttons to it as children. Each child keeps its own
+size, and the stack resizes itself to wrap them, so the group stays centred however many there are.
+
+From code:
+
+```csharp
+using BitboxUI;
+
+PixelStack row = PixelStack.Create(pixelCanvas.SafeArea, StackDirection.Row, HAlign.Center, VAlign.Middle,
+                                   spacing: 4);
+foreach (string label in new[] { "Play", "Options", "Quit" })
+{
+    PixelBox box = pixelCanvas.CreateBox(0, 0, 48, 15, parent: row.GetComponent<RectTransform>(), name: label);
+    box.AddText(label, alignment: TMPro.TextAlignmentOptions.Capline);
+}
+```
+
+To add the components by hand, put **PixelAnchor** and **PixelStack** on any object under the Pixel
+Canvas. Don't set anchors or positions on the stack's children: the stack drives them.
+
+## PixelStack
+
+| Setting | Default | What it does |
+|---|---|---|
+| **Direction** | Row | **Row**: left to right. **Column**: top to bottom. Hierarchy order is layout order. |
+| **Spacing** | 4 | Gap between children, in simulated pixels. **-1** makes boxes with 1 px borders share a border line. |
+| **Padding** | 0 | Space inside the stack's edges, per side. |
+| **Justify** | Start | Where children go along the direction when there's room to spare: **Start**, **Center**, **End** or **Space Between** (first at the start, last at the end, the rest spread out). |
+| **Align** | Center | How each child lines up across the direction: **Start**, **Center**, **End** or **Stretch** (full height in a row, full width in a column). |
+| **Fit Width / Fit Height** | On | Size the stack to wrap its children plus padding. Justify has no effect on a fitted axis. |
+| **Same Width / Same Height** | Off | Make every child as wide or as tall as the largest one. |
+
+```csharp
+stack.Direction = StackDirection.Column;
+stack.Justify = StackJustify.SpaceBetween;
+stack.Align = StackAlign.Stretch;
+stack.SetPadding(4);         // or stack.Padding = new RectOffset(left, right, top, bottom)
+stack.Layout();              // lay out now, if you need positions in the same frame
+```
+
+The stack lays out again by itself when children are added, removed, shown, hidden, resized or
+reordered, in the Editor as well as in play. A box with auto-height text can sit in a stack: when it
+grows a line, its neighbours move.
+
+- **Skipped children:** inactive ones, ones with a **PixelAnchor** (they place themselves) and ones
+  with a **LayoutElement** set to **Ignore Layout**.
+- **On a PixelBox:** put the stack on the box itself to frame the children. They go inside the box's
+  border, padding and title bar, and the box grows to fit them. A menu panel is a box with a
+  **Column** stack and **Align: Stretch**, so every button is as wide as the widest.
+- **Nesting:** a stack's children can be stacks, such as a column of rows. Give inner stacks no
+  PixelAnchor; the outer stack places them.
+- **Centring:** when the leftover space is odd, the extra pixel goes right and up, the same way the
+  canvas rounds, so nothing lands on half a pixel.
+
+## PixelAnchor
+
+`PixelAnchor` keeps an element at a position in its parent and keeps it there when the screen
+resizes. It works on any element, not just stacks.
+
+| Setting | What it does |
+|---|---|
+| **Horizontal** | **Left**, **Center**, **Right** or **Stretch** (the parent's full width, less X on each side). |
+| **Vertical** | **Top**, **Middle**, **Bottom** or **Stretch**. |
+| **X / Y** | Offsets in simulated pixels: the gap from the edge for Left, Right, Top and Bottom; a shift right or down for Center and Middle. |
+
+```csharp
+anchor.Set(HAlign.Center, VAlign.Bottom, 0, 4);   // centred, 4 px above the bottom
+```
+
+A toolbar is a box with **PixelAnchor (Stretch, Bottom, 4, 4)** and a **Row** stack with **Justify:
+Space Between** and **Fit Width** off.
+
+## Common mistakes
+
+- **The children don't move:** the stack only lays out its direct children. Children of a box's
+  Content are inside the box, not in the stack.
+- **Stretch or Same Width fights another component:** don't stretch an axis a child sizes itself,
+  such as the height of a box with auto-height text in a row.
+- **A nested stack ignores its parent:** remove its PixelAnchor.
+- **Turning Fit off:** the stack keeps its fitted size. Set the size you want afterwards.
+- **Empty stacks:** a stack with no children keeps its size, so adding one to an existing panel doesn't shrink it.
+- **Titles:** Fit wraps the children, not a PixelBox's title text; if the title is wider than the children, turn Fit Width off and set the width.
+
+The **Layout** sample shows a live row of three buttons (keys 1 to 6 change it), a menu column, a
+toolbar with Space Between and a column of rows.
