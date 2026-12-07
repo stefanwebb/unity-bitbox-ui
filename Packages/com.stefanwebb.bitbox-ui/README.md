@@ -3,7 +3,8 @@
 Documentation: https://bitbox-ui.mintlify.site/
 
 Pixel-perfect UI for Unity's uGUI: crisp pixel fonts, integer-scaled canvases, pixel-art dialog
-boxes and pixel cursors.
+boxes, buttons, dropdowns, scrolling text, log boxes, an in-game console, rows and columns, and pixel
+cursors.
 
 ## Requirements
 
@@ -137,11 +138,19 @@ to the top, middle or bottom of the screen.
   press Enter for the next line; P cycles the follow modes (Pinned, Pin Y, Following, Pin X).
 - **Buttons**: pixel buttons in several styles with hover, pressed and selected looks and a click
   counter. Use the mouse, or the arrow keys and Enter.
+- **Dropdown**: a settings panel whose dropdowns restyle a preview box live (theme, corners, text
+  size, margin), a 16-colour list that scrolls and a language list near the bottom of the screen that
+  opens upward.
+- **Scroll Box**: a quest journal with scrollbar arrows, a terminal that sticks to the bottom as lines
+  arrive, and a message box. Wheel or drag the scrollbars; click a box for Up/Down, Page Up/Down and
+  Home/End; Space posts a message.
+- **Log Box**: a game event log with timestamps and a see-through combat log in the corner. 1 to 5 add
+  each level, Shift+1 to 5 show or hide it, T cycles timestamps, U captures the Unity log.
+- **Console**: an in-game console that commands bouncing slimes (`spawn`, `color`, `speed`,
+  `timescale`, `kill all`...). Press ` (left of 1) to open it; Tab completes and Up/Down recalls history.
 - **Layout**: rows and columns with `PixelStack` and `PixelAnchor`: three buttons centred on the
   screen, a menu column, a toolbar with Space Between and a column of rows. Keys 1 to 6 change the
   middle stack live (direction, justify, align, add, remove, fit to content).
-- **Dropdown**: a settings panel whose dropdowns restyle a preview box live, a 16-colour list that
-  scrolls and a language list near the bottom of the screen that opens upward.
 
 ## Fonts
 

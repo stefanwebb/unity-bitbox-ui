@@ -4,7 +4,7 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-06
 
 ### Added
 - PixelButton: a clickable button drawn as a PixelBox with a centred PixelText label. It's a uGUI
@@ -49,6 +49,12 @@ All notable changes to this package are documented here. The format follows
   `Options`, `Value`, `SelectedText`, `onValueChanged`, a placeholder, per-state colours and
   `SetColors`. Also `PixelIcon`, a small pixel-drawn arrow or check mark. New menu item *GameObject >
   UI > Bitbox UI > Dropdown*, a Dropdown sample, and a Dropdown docs page.
+
+### Changed
+- `PixelModal.IsInOpenModal` now also counts UI under a GameObject passed to `PixelModal.Begin` (it
+  only recognised Components before), matching `InputBlockedFor`.
+- `TypeToOpen` ignores the character of a `PixelConsole`'s toggle key, so opening the console doesn't
+  also open a text input.
 
 ## [1.0.3] - 2026-12-06
 

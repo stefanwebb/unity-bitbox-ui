@@ -36,5 +36,9 @@ element, including a `PixelBox`, with no EventSystem, but ignores UI in front of
 **Pointer Events** to have UI in front block the hover. That needs an EventSystem and a Graphic with
 **Raycast Target** on the element.
 
+[Buttons](/buttons), [dropdowns](/dropdown) and [scrollbars](/scrolling) show the **Hand** cursor
+while the pointer is over them by themselves (turn it off with **Hover Cursor** on buttons and dropdowns,
+or **Hand Cursor** on a scrollbar), so they don't need a `PixelCursorHover`.
+
 Dialogs hide the cursor while they're open, until the mouse moves. Turn that off with **Hide Cursor**
 on `PixelDialog`.
