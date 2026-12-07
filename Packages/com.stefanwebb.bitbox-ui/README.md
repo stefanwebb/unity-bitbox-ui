@@ -28,6 +28,8 @@ boxes and pixel cursors.
 - *GameObject > UI > Bitbox UI > Pixel Canvas* adds a pixel canvas (the Pixel Canvas prefab), plus an
   EventSystem if the scene has none. Or drag `Prefabs/Pixel Canvas.prefab` into the scene.
 - *GameObject > UI > Bitbox UI > Pixel Box / Pixel Text / Pixel Text Box (Auto Height)* add elements.
+- *GameObject > UI > Bitbox UI > Row / Column* add a centred `PixelStack` that lines up its children
+  (buttons side by side, menus, toolbars); `PixelAnchor` keeps an element centred or at an edge.
 - *GameObject > UI > Bitbox UI > Dialog / Notice / RPG Text Box* add a ready-made dialog (see Prefabs).
 - *GameObject > UI > Bitbox UI > Button* adds a `PixelButton`: a clickable box with a centred label that
   sizes itself to the text, with hover, pressed, selected and disabled looks, keyboard and gamepad
@@ -128,6 +130,9 @@ to the top, middle or bottom of the screen.
   press Enter for the next line; P cycles the follow modes (Pinned, Pin Y, Following, Pin X).
 - **Buttons**: pixel buttons in several styles with hover, pressed and selected looks and a click
   counter. Use the mouse, or the arrow keys and Enter.
+- **Layout**: rows and columns with `PixelStack` and `PixelAnchor`: three buttons centred on the
+  screen, a menu column, a toolbar with Space Between and a column of rows. Keys 1 to 6 change the
+  middle stack live (direction, justify, align, add, remove, fit to content).
 
 ## Fonts
 
