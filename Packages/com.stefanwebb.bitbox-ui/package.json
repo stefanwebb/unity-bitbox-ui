@@ -66,6 +66,11 @@
       "displayName": "Scroll Box",
       "description": "Three scroll text boxes: a quest journal with arrow buttons, a terminal log and a message box that stick to the bottom as lines arrive. Wheel or drag the scrollbars; click a box, then Up/Down, Page Up/Down, Home/End; Space posts a message.",
       "path": "Samples~/Scroll Box"
+    },
+    {
+      "displayName": "Log Box",
+      "description": "A game event log with timestamps fed by a simulated game, and a borderless combat log HUD in the corner. 1-5 add entries; Shift+1-5 show or hide a level; T timestamps; R collapse repeats; U capture the Unity log and L call Debug.LogWarning; P pause the feed; C clear.",
+      "path": "Samples~/Log Box"
     }
   ]
 }

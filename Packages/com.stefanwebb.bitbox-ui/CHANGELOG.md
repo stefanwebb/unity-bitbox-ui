@@ -27,6 +27,11 @@ All notable changes to this package are documented here. The format follows
   (a pixel-drawn track, thumb and optional arrow buttons) and `PixelScrollText` (a scrollable,
   word-wrapped text box with `Append` and `AppendLine`). New menu items *GameObject > UI > Bitbox UI >
   Scroll Text Box* and *Scroll View*, a Scroll Box sample, and a Scrolling docs page.
+- Log box: `PixelLog` turns a box into a scrolling log of Debug, Info, Event, Warning and Error
+  entries, each with its own colour and tag, optional timestamps, collapsed repeats, a level filter and
+  a Max Entries limit that doesn't move what the player is reading. `PixelLog.Main` for writing from
+  anywhere, and Capture Unity Log to mirror the Unity Console. New menu item *GameObject > UI > Bitbox
+  UI > Log Box*, a Log Box sample, and a Log Box docs page.
 
 ## [1.0.3] - 2026-12-06
 

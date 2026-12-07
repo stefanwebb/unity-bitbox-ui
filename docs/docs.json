@@ -39,7 +39,7 @@
       },
       {
         "group": "Guides",
-        "pages": ["dialogs", "buttons", "pixel-canvas", "fonts", "cursors", "layout", "scrolling"]
+        "pages": ["dialogs", "buttons", "pixel-canvas", "fonts", "cursors", "layout", "scrolling", "log-box"]
       }
     ]
   },
