@@ -102,6 +102,29 @@ namespace BitboxUI
             set { value = Mathf.Clamp01(value); if (value != _reveal) { _reveal = value; SetVerticesDirty(); } }
         }
 
+        Vector2Int _drawOffset;
+
+        /// <summary>
+        /// Shifts what's drawn by this many simulated pixels (+x right, +y down) without moving the rect,
+        /// e.g. a pressed <see cref="PixelButton"/> moving down a pixel. The drop shadow stays where it is,
+        /// so the box covers more of it (a shadow offset of (0, 1) disappears under an offset of (0, 1)).
+        /// Content doesn't move. Not saved.
+        /// </summary>
+        public Vector2Int DrawOffset
+        {
+            get => _drawOffset;
+            set { if (value != _drawOffset) { _drawOffset = value; SetVerticesDirty(); } }
+        }
+
+        /// <summary>Shadow offset relative to the drawn box: the shadow stays put while the box moves by
+        /// <see cref="DrawOffset"/>, so each axis shrinks toward 0 (never past it).</summary>
+        Vector2Int DrawnShadowOffset()
+        {
+            static int Axis(int s, int o) => s > 0 ? Mathf.Max(0, s - o) : s < 0 ? Mathf.Min(0, s - o) : 0;
+            return _drawOffset == Vector2Int.zero ? shadowOffset
+                 : new Vector2Int(Axis(shadowOffset.x, _drawOffset.x), Axis(shadowOffset.y, _drawOffset.y));
+        }
+
         /// <summary>
         /// The rect actually drawn, in local space: the rect's edges rounded onto the display grid, then
         /// cut down to <see cref="Reveal"/> of its height. Width or height is 0 when nothing is drawn.
@@ -321,6 +344,8 @@ namespace BitboxUI
             // The rect itself may sit on a half pixel (e.g. odd width centred in an even parent), so
             // DrawnRect rounds its edges onto the display grid; it also applies the Reveal animation.
             Rect d = DrawnRect();
+            if (_drawOffset != Vector2Int.zero) d.position += new Vector2(_drawOffset.x, -_drawOffset.y);
+            Vector2Int so = DrawnShadowOffset();
             float x0 = d.xMin, y0 = d.yMin, x1 = d.xMax, y1 = d.yMax;
             float w = d.width, h = d.height;
             if (w <= 0f || h <= 0f) return;
@@ -330,17 +355,17 @@ namespace BitboxUI
 
             if (cornerRadius > 0)
             {
-                PopulateRounded(vh, x0, x1, y1, Mathf.RoundToInt(w), Mathf.RoundToInt(h), (int)t, (int)top);
+                PopulateRounded(vh, x0, x1, y1, Mathf.RoundToInt(w), Mathf.RoundToInt(h), (int)t, (int)top, so);
                 return;
             }
             float c = cutCorners ? t : 0f;                  // corner notch size
 
             // 1. Shadow first so everything else draws over it. Only the part not covered by the box
             //    is drawn, so semi-transparent fills don't show a shadow through them.
-            if (shadow && shadowColor.a > 0f && shadowOffset != Vector2Int.zero)
+            if (shadow && shadowColor.a > 0f && so != Vector2Int.zero)
             {
                 Color32 sc = shadowColor * color;
-                float dx = shadowOffset.x, dy = -shadowOffset.y;   // +y down in the API, +y up locally
+                float dx = so.x, dy = -so.y;   // +y down in the API, +y up locally
                 var boxRect = Rect.MinMaxRect(x0, y0, x1, y1);
                 if (c > 0f)
                 {
@@ -385,7 +410,7 @@ namespace BitboxUI
         /// rounded corners. Rows whose segments match the row above are merged into one quad, so only the
         /// corner rows add geometry.
         /// </summary>
-        void PopulateRounded(VertexHelper vh, float x0, float x1, float y1, int w, int h, int t, int top)
+        void PopulateRounded(VertexHelper vh, float x0, float x1, float y1, int w, int h, int t, int top, Vector2Int so)
         {
             int r = Mathf.Min(cornerRadius, w / 2, h / 2);
             int[] ins = CornerInsets(r);
@@ -394,10 +419,10 @@ namespace BitboxUI
             var rows = new RowMerger(vh, y1);
 
             // 1. Shadow: the box's outline, offset, minus the part the box covers.
-            if (shadow && shadowColor.a > 0f && shadowOffset != Vector2Int.zero)
+            if (shadow && shadowColor.a > 0f && so != Vector2Int.zero)
             {
                 Color32 sc = shadowColor * color;
-                int dx = shadowOffset.x, dy = shadowOffset.y;   // +y down
+                int dx = so.x, dy = so.y;   // +y down
                 for (int k = 0; k < h; k++)
                 {
                     float sx0 = x0 + Inset(k) + dx, sx1 = x1 - Inset(k) + dx;

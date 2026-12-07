@@ -47,6 +47,23 @@ namespace BitboxUI.Editor
             Selection.activeGameObject = text.gameObject;
         }
 
+        /// <summary>Add a PixelButton (built in code by <see cref="PixelButton.Create(RectTransform, string, UnityEngine.Events.UnityAction, string)"/>).</summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Button", false, 2040)]
+        public static void CreateButtonMenu(MenuCommand cmd)
+        {
+            var (_, parent) = ResolveParent(cmd);
+            var button = PixelButton.Create(parent, "Button", BitboxUI.HAlign.Left, BitboxUI.VAlign.Top, 8, 8);
+            GameObjectUtility.EnsureUniqueNameForSibling(button.gameObject);
+            Undo.RegisterCreatedObjectUndo(button.gameObject, "Create Pixel Button");
+            // Buttons get their clicks and keys through the EventSystem.
+            if (Object.FindAnyObjectByType<EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                Undo.RegisterCreatedObjectUndo(es, "Create EventSystem");
+            }
+            Selection.activeGameObject = button.gameObject;
+        }
+
         // Dialog prefabs, looked up by GUID so they're found wherever the package is installed.
         const string DialogPrefabGuid = "f44a0a8bee4b24c6a924de889d1e00a7";        // Prefabs/Dialog.prefab
         const string NoticePrefabGuid = "25117054e75f14562918836439ee057e";        // Prefabs/Notice.prefab
@@ -141,6 +158,27 @@ namespace BitboxUI.Editor
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Undo.RegisterCreatedObjectUndo(go, "Create Pixel Cursors");
             Selection.activeGameObject = go;
+        }
+
+        /// <summary>
+        /// Add an empty row: a <see cref="PixelStack"/> that lines its children up side by side, fitted to
+        /// them and centred by a <see cref="PixelAnchor"/>. Created under the selected object, or the
+        /// canvas's SafeArea. Add children (e.g. boxes) to it.
+        /// </summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Row", false, 2060)]
+        public static void CreateRowMenu(MenuCommand cmd) => CreateStackMenu(cmd, StackDirection.Row);
+
+        /// <summary>Add an empty column: like Row, but its children go one above the other.</summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Column", false, 2061)]
+        public static void CreateColumnMenu(MenuCommand cmd) => CreateStackMenu(cmd, StackDirection.Column);
+
+        static void CreateStackMenu(MenuCommand cmd, StackDirection direction)
+        {
+            var (_, parent) = ResolveParent(cmd);
+            var stack = PixelStack.Create(parent, direction, BitboxUI.HAlign.Center, BitboxUI.VAlign.Middle);
+            GameObjectUtility.EnsureUniqueNameForSibling(stack.gameObject);
+            Undo.RegisterCreatedObjectUndo(stack.gameObject, "Create " + direction);
+            Selection.activeGameObject = stack.gameObject;
         }
 
         /// <summary>
