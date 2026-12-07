@@ -32,6 +32,13 @@ All notable changes to this package are documented here. The format follows
   a Max Entries limit that doesn't move what the player is reading. `PixelLog.Main` for writing from
   anywhere, and Capture Unity Log to mirror the Unity Console. New menu item *GameObject > UI > Bitbox
   UI > Log Box*, a Log Box sample, and a Log Box docs page.
+- Console: `PixelConsole`, an in-game developer console docked to the top of the screen. Backquote
+  opens it; Enter runs a command, with Up/Down history, Tab completion, line editing and scrolling
+  output. Commands are registered globally with `PixelConsole.Register` or `[PixelCommand]` on static
+  methods (arguments converted to int, float, bool, enum and string parameters, with usage errors), plus
+  built-in `help`, `clear` and `echo`. Coloured `Print`, `PrintWarning` and `PrintError`, and an option to
+  mirror Unity's log. New menu item *GameObject > UI > Bitbox UI > Console*, a Console sample and a
+  Console docs page. `PixelBoxAnimator.DeactivateWhenHidden` and `PixelModal.OpenCount` are now public.
 
 ## [1.0.3] - 2026-12-06
 

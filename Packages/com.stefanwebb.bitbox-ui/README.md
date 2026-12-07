@@ -37,6 +37,8 @@ boxes and pixel cursors.
 - *GameObject > UI > Bitbox UI > Scroll Text Box* adds a scrollable text box with a pixel scrollbar;
   *Scroll View* adds an empty scroll view for your own content.
 - *GameObject > UI > Bitbox UI > Log Box* adds a log of coloured, tagged messages (`PixelLog`).
+- *GameObject > UI > Bitbox UI > Console* adds an in-game developer console (Backquote opens it); add
+  commands with `PixelConsole.Register` or `[PixelCommand]`.
 - *GameObject > UI > Bitbox UI > Pixel Cursors* adds the pixel cursors (Arrow by default). Add
   **PixelCursorHover** to a UI element to change the cursor while the pointer is over it, e.g. Text on
   an input box. It checks the element's rect by default, so it works on a `PixelBox` with no EventSystem.

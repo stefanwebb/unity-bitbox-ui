@@ -71,6 +71,11 @@
       "displayName": "Log Box",
       "description": "A game event log with timestamps fed by a simulated game, and a borderless combat log HUD in the corner. 1-5 add entries; Shift+1-5 show or hide a level; T timestamps; R collapse repeats; U capture the Unity log and L call Debug.LogWarning; P pause the feed; C clear.",
       "path": "Samples~/Log Box"
+    },
+    {
+      "displayName": "Console",
+      "description": "An in-game developer console that commands bouncing slimes: spawn, color, speed, timescale, pause, kill all, title, plus help, clear and echo. Press ` (left of 1) to open; Enter runs, Up/Down history, Tab completes, Esc closes.",
+      "path": "Samples~/Console"
     }
   ]
 }

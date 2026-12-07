@@ -1,6 +1,6 @@
 ---
 name: bitbox-ui
-description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, speech that follows characters, text input, buttons, rows and columns (layout), scrolling text boxes and scroll views, log boxes, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
+description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, speech that follows characters, text input, buttons, rows and columns (layout), scrolling text boxes and scroll views, log boxes, an in-game developer console, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
 ---
 
 # Bitbox UI
@@ -43,6 +43,7 @@ https://bitbox-ui.mintlify.site/
 | `PixelScrollbar` | The view's pixel-drawn scrollbar: track, thumb, optional arrow buttons. |
 | `PixelScrollText` | Scrollable word-wrapped text box (a `PixelBox` + scroll view + one `PixelText`): `Value`, `Append`, `AppendLine`. |
 | `PixelLog` | Log box on a `PixelScrollText`: coloured, tagged Debug/Info/Event/Warning/Error entries, timestamps, collapsed repeats, level filter, Max Entries, optional Unity Console capture. `PixelLog.Main`. |
+| `PixelConsole` | In-game developer console docked to the top: output + input line, toggle key (Backquote), history, Tab completion. Global command registry (`PixelConsole.Register`, `[PixelCommand]`). |
 
 ## Prefabs
 
@@ -218,6 +219,45 @@ log.Clear();                             // log.Entries is the read-only list, o
   text and scrolling through `log.Box`, `log.Text`, `log.View`.
 - Entries added in Edit mode (the menu item's preview) are replaced at Play: the log starts empty.
 
+## Console
+
+```csharp
+PixelConsole console = PixelConsole.Create(pixelCanvas, 8);   // or GameObject > UI > Bitbox UI > Console
+
+// Commands are global (static): register them anywhere, before or without a console.
+PixelConsole.Register("heal", "Restore health", args => { player.Heal(); return "Healed."; });  // Func<string[], string>: return text to print, or null
+PixelConsole.Register("god", "Toggle invincibility", args => player.God = !player.God);              // Action<string[]>
+PixelConsole.Unregister("heal");          // in OnDisable for commands that capture an object
+
+[PixelCommand("give", "Add an item: give <item> [count]")]                 // static methods, found by reflection once;
+static string Give(string item, int count = 1) => $"Gave {count} {item}";  // string/int/long/float/double/bool/enum, defaults optional,
+                                                                           // last string[] = rest; usage errors printed
+throw new PixelCommandException("count must be 1 or more.");  // in a handler: printed in the error colour, no stack trace
+
+console.Print("text"); console.PrintWarning("..."); console.PrintError("..."); console.Print("x", Color.green);
+console.PrintRich("<color=#fc0>Gold</color> " + PixelConsole.Escape(userText));   // Print* shows text literally
+console.Execute("spawn 3");               // run a line as if typed (echoed)
+PixelConsole.Current?.Print("...");       // the console running this command, else the last opened
+console.Open(); console.Close(); console.Toggle(); bool open = console.IsOpen;
+console.ToggleKey = Key.F1;               // Input System Key (physical position); Key.None = code only
+console.MirrorUnityLog = true;            // Debug.Log/warnings/errors also print here
+```
+
+- Built-ins: `help` (`help <cmd>`), `clear` (also Ctrl/Cmd+L), `echo`. Arguments split on spaces;
+  double quotes group words. Unknown commands suggest the closest name.
+- Keys: Enter runs, Esc closes, Up/Down history, Tab completes command names (again cycles), Left/Right/
+  Home/End/Backspace/Delete edit (Ctrl/Alt by word), PgUp/PgDn or the wheel scroll the output.
+- Modal while open (`PixelModal.InputBlocked` is true) but **Suspend Game is off by default**: the game
+  keeps running. It won't open while another modal is open, and ignores keys while a dialog a command
+  opened is over it.
+- **Keep the console's GameObject active**: closed, it's invisible (CanvasGroup alpha 0) but listening for
+  its key. Its `PixelBoxAnimator` has Deactivate When Hidden turned off; don't turn it back on, and don't
+  `SetActive(false)` the console to hide it: call `Close()`.
+- The output is a `PixelScrollText` (`console.Output`), capped at Max Lines (200) and ~12,000 characters.
+  Style the box via `console.Box`, colours via `TextColor`, `EchoColor`, `WarningColor`, `ErrorColor`,
+  `HintColor`, the line via `console.Separator`.
+- `[PixelCommand]` methods must be static; for instance methods use `Register` in `OnEnable`.
+
 ## Styling
 
 - **Box:** on `PixelBox`, set `BorderThickness`, `BorderColor`, `Fill`, `FillColor`, `Padding`,
@@ -260,4 +300,4 @@ log.Clear();                             // log.Entries is the read-only list, o
 - Opening a Bitbox prefab on its own in Prefab Mode shows it on a plain Canvas, so it looks small and
   unsnapped. Edit it in a scene, on a Pixel Canvas.
 - Samples import into `Assets/Samples/Bitbox UI/<version>/` from *Package Manager > Bitbox UI > Samples*:
-  Dialog Demo, Dialog Styles, Text Input, Speech Follow, Buttons, Layout, Scroll Box and Log Box.
+  Dialog Demo, Dialog Styles, Text Input, Speech Follow, Buttons, Layout, Scroll Box, Log Box and Console.
