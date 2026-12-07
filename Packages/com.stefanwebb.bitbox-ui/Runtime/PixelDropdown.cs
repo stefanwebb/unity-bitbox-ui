@@ -173,6 +173,10 @@ namespace BitboxUI
         TMP_FontAsset _measuredFont;
         float _measuredSize = -1f;
         int _textWidth, _capHeight;
+        string _fitSource, _fitResult = "";
+        int _fitWidth = -1;
+        TMP_FontAsset _fitFont;
+        float _fitSize = -1f;
 
         DrivenRectTransformTracker _tracker;
         bool _tracking, _trackedW, _trackedH;
@@ -433,6 +437,9 @@ namespace BitboxUI
             if (options != null) foreach (var s in options) dd.options.Add(s ?? "");
             dd.selectedIndex = dd.options.Count > 0 ? Mathf.Clamp(value, -1, dd.options.Count - 1) : -1;
             dd.fitWidth = width <= 0;
+            // OnEnable (inside AddComponent) already fitted the width to the placeholder, before fitWidth was
+            // turned off: put the requested width back.
+            if (width > 0) box.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
             dd.EnsureList();
             dd.RefreshShownValue();
             return dd;
@@ -991,9 +998,6 @@ namespace BitboxUI
             bool driveArrow = art && art.parent == content;
             Track(driveLabel ? lrt : null, driveArrow ? art : null);
 
-            string shown = ShownText;
-            if (tmp.text != shown) tmp.text = shown;
-
             // 1. Measure the options (only when they or the font changed).
             if (force || _measureDirty || tmp.font != _measuredFont || tmp.fontSize != _measuredSize)
             {
@@ -1032,6 +1036,39 @@ namespace BitboxUI
             if (driveArrow)
                 SetRect(art, new Vector2(1f, 0f), Vector2.one, new Vector2(1f, 0.5f),
                         new Vector2(-paddingX, 0f), new Vector2(arrowW, 0f), false);
+
+            // 5. The text, shortened with "..." if it doesn't fit (a fixed width, or Min Width on a narrow
+            //    parent), rather than cut off mid-letter. Re-measured only when the text, width or font changes.
+            string shown = ShownText;
+            int labelW = Mathf.RoundToInt(lrt.rect.width);
+            if (force || !ReferenceEquals(shown, _fitSource) || labelW != _fitWidth || tmp.font != _fitFont ||
+                tmp.fontSize != _fitSize)
+            {
+                _fitSource = shown;
+                _fitWidth = labelW;
+                _fitFont = tmp.font;
+                _fitSize = tmp.fontSize;
+                _fitResult = FitText(tmp, shown, labelW);
+            }
+            if (tmp.text != _fitResult) tmp.text = _fitResult;
+        }
+
+        /// <summary>
+        /// <paramref name="s"/> if it fits in <paramref name="width"/> pixels, else as much of it as fits followed
+        /// by "..." (three full stops: pixel fonts often lack '…').
+        /// </summary>
+        static string FitText(TextMeshProUGUI tmp, string s, int width)
+        {
+            if (string.IsNullOrEmpty(s) || !tmp.font || width <= 0 || MeasureWidth(tmp, s) <= width) return s ?? "";
+            const string Dots = "...";
+            int lo = 0, hi = s.Length - 1;   // longest prefix (in characters) that fits with the dots
+            while (lo < hi)
+            {
+                int mid = (lo + hi + 1) / 2;
+                if (MeasureWidth(tmp, s.Substring(0, mid).TrimEnd() + Dots) <= width) lo = mid;
+                else hi = mid - 1;
+            }
+            return lo > 0 ? s.Substring(0, lo).TrimEnd() + Dots : Dots;
         }
 
         /// <summary>
@@ -1118,7 +1155,11 @@ namespace BitboxUI
         int RowH => rowHeight > 0 ? rowHeight
                   : label ? Mathf.Max(1, Mathf.CeilToInt(PixelAutoHeight.LineHeight(label.Text) - 0.01f)) : 12;
 
-        int CheckColumn => showCheckmark && checkMark ? checkMark.ShapeSize.x + 2 : 0;
+        /// <summary>Clear pixels between the check mark and the option text.</summary>
+        const int CheckGap = 3;
+
+        /// <summary>Width of the column left of the option text that holds the check mark, including the gap.</summary>
+        int CheckColumn => showCheckmark && checkMark ? checkMark.ShapeSize.x + CheckGap : 0;
 
         /// <summary>Create the list, its scroll view, highlight, check mark and the blocker if they're missing.</summary>
         void EnsureList()
@@ -1276,6 +1317,7 @@ namespace BitboxUI
                 barSpace = Mathf.Max(0, bar.Width + listView.ScrollbarGap - listView.ScrollbarOutset);
             int headerW = Mathf.RoundToInt(RT.rect.width);
             int width = Mathf.Max(headerW, lb.InsetLeft + lb.InsetRight + rowPadding + CheckColumn + _textWidth + rowPadding + barSpace);
+            if (width > displayW) width = Mathf.Max(1, Mathf.FloorToInt(displayW));   // never wider than the screen
             int height = rows * rowH + insets;
 
             int dx = 0;
@@ -1292,6 +1334,15 @@ namespace BitboxUI
             listView.HasFocus = false;          // the dropdown handles the keys
             listView.ContentHeight = n * rowH;  // Manual sizing
             listView.ContentChanged();
+
+            // Options too long for the row (only when the list had to be narrowed to fit the screen) end in "...".
+            int rowTextW = Mathf.RoundToInt(listView.Viewport.rect.width) - rowPadding - CheckColumn - rowPadding;
+            for (int i = 0; i < n && i < _rows.Count; i++)
+            {
+                var tmp = _rows[i].Text;
+                string fitted = FitText(tmp, options[i] ?? "", rowTextW);
+                if (tmp.text != fitted) tmp.text = fitted;
+            }
             RefreshRows();
         }
 
@@ -1349,6 +1400,9 @@ namespace BitboxUI
             {
                 int rowH = RowH;
                 listView.ScrollIntoView(index * rowH, (index + 1) * rowH);
+                // Scrolling for the keyboard mustn't count as the list moving under a still pointer, or the
+                // hover would take the highlight straight back to the row under it.
+                _lastScroll = listView.ScrollOffset;
             }
         }
 
@@ -1386,8 +1440,14 @@ namespace BitboxUI
                 {
                     Color c = selectedIndex == _highlight ? highlightTextColor : checkColor;
                     if (checkMark.color != c) checkMark.color = c;
+                    // Centred on the capitals: Capline alignment centres them on the row, and PixelText rounds the
+                    // baseline onto the grid (half up), so do the same here.
+                    Vector2Int size = checkMark.ShapeSize;
+                    int cap = Mathf.Max(1, _capHeight);
+                    int baseline = -Mathf.FloorToInt(-(rowH + cap) * 0.5f + 0.5f);   // pixels below the row's top
+                    int top = Mathf.Max(0, baseline - cap + (cap - size.y) / 2);
                     SetRect(checkMark.rectTransform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f),
-                            new Vector2(rowPadding, -selectedIndex * rowH), new Vector2(checkMark.ShapeSize.x, rowH), false);
+                            new Vector2(rowPadding, -(selectedIndex * rowH + top)), new Vector2(size.x, size.y), false);
                 }
             }
         }
