@@ -51,6 +51,11 @@
       "displayName": "Speech Follow",
       "description": "LucasArts-style speech text that follows a walking pixel-art character (PixelFollow). Click or Enter for the next line; P cycles the follow modes.",
       "path": "Samples~/Speech Follow"
+    },
+    {
+      "displayName": "Buttons",
+      "description": "Pixel buttons in several styles (default, primary, danger, disabled, wide, rounded) with hover, pressed and selected looks and a click counter. Mouse to hover and click; arrow keys to move and Enter to press.",
+      "path": "Samples~/Buttons"
     }
   ]
 }
