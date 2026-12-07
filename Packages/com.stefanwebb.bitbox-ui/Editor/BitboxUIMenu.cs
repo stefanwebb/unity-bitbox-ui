@@ -96,6 +96,26 @@ namespace BitboxUI.Editor
             Selection.activeGameObject = view.gameObject;
         }
 
+        /// <summary>
+        /// Add a log box (<see cref="PixelLog"/>: a scroll text box that sticks to the bottom, with coloured,
+        /// prefixed entries) to the selected box's Content or the canvas's SafeArea. The entries shown in the
+        /// Editor are a preview; the log starts empty in Play mode.
+        /// </summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Log Box", false, 2070)]
+        public static void CreateLogBoxMenu(MenuCommand cmd)
+        {
+            var (pc, parent) = ResolveParent(cmd);
+            var log = PixelLog.Create(pc, 8, 8, 200, 6, parent);
+            log.Info("Log box. New entries appear at the bottom.");
+            log.Event("Picked up 3 coins");
+            log.Warning("Low health");
+            log.Error("Save failed: disk full");
+            log.Debug("Preview entries; the log starts empty in Play mode.");
+            GameObjectUtility.EnsureUniqueNameForSibling(log.gameObject);
+            Undo.RegisterCreatedObjectUndo(log.gameObject, "Create Log Box");
+            Selection.activeGameObject = log.gameObject;
+        }
+
         const string CursorsPrefabGuid = "a3243fd5f865245c88eb32b78a02343c";        // Prefabs/Pixel Cursors.prefab
 
         /// <summary>

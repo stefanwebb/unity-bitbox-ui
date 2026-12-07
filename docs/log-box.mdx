@@ -1,0 +1,143 @@
+---
+title: "Log Box"
+description: "A scrolling list of game events, warnings and errors, each level with its own colour and tag."
+---
+
+A **PixelLog** turns a box into a log: messages pile up at the bottom, each in its level's colour, and
+the box scrolls. Use it for a game's event feed, a combat log, or an in-game view of the Unity Console.
+
+It's built on a [scroll text box](/scrolling): a `PixelBox` with a `PixelScrollView` that sticks to the
+bottom, so the newest message stays in view until the player scrolls up to read. Like all Bitbox UI, it
+must sit inside a [Pixel Canvas](/pixel-canvas). It never pauses the game or takes input from it.
+
+## Add a log box
+
+Choose *GameObject > UI > Bitbox UI > Log Box*, or build one from code:
+
+```csharp
+PixelLog log = PixelLog.Create(pixelCanvas, 8, 8, 200, 6);   // top-left x, y, width, visible lines
+log.Event("Picked up 3 coins");
+log.Warning("Low health");
+```
+
+`PixelLog.AddTo(box)` turns a box you've already styled into a log. The entries you see in the Editor
+after using the menu item are a preview: the log starts empty when you press Play.
+
+## Writing to it
+
+```csharp
+log.Log("Door unlocked", LogLevel.Event);   // Info if you leave the level out
+log.Debug("Chunk 7,3 loaded");
+log.Info("Autosaved");
+log.Event("Quest updated");
+log.Warning("Torch is burning out");
+log.Error("Save failed: disk full");
+log.Clear();
+```
+
+From anywhere in your game, `PixelLog.Main` is the most recently enabled log:
+
+```csharp
+PixelLog.Main?.Warning("Low health");
+```
+
+Messages are shown exactly as written. Rich-text tags such as `<b>` and escapes such as `\n` in them
+aren't applied, so player names and file paths can't break the log. A real line break in a message
+starts a new line in the same entry. Characters the pixel font doesn't have are swapped for look-alikes
+or `?`, like all `PixelText`.
+
+The log redraws once per frame at most, however many messages arrive in that frame. Call it from the main
+thread; for other threads, use `Debug.Log` with **Capture Unity Log** on.
+
+## Levels
+
+| Level | Default colour | Default tag | For |
+|---|---|---|---|
+| `Debug` | Grey | `dbg` | Developer detail. Captured `Debug.Log` messages. |
+| `Info` | White | none | General information. |
+| `Event` | Green | `*` | Things that happened in the game. |
+| `Warning` | Yellow | `[!]` | Things to notice. |
+| `Error` | Red | `ERR` | Things that went wrong. |
+
+The tag goes in front of the message so the level doesn't rely on colour alone. Change both in the
+Inspector or from code:
+
+```csharp
+log.SetColor(LogLevel.Event, new Color32(255, 214, 92, 255));
+log.SetPrefix(LogLevel.Warning, "!");
+log.SetStyle(LogLevel.Error, new LogLevelStyle(Color.red, "X"));
+```
+
+Show only some levels with **Show Levels**. Hidden entries are kept, and come back when their level is
+shown again:
+
+```csharp
+log.SetLevelShown(LogLevel.Debug, false);
+log.ShowLevels = LogLevels.Warning | LogLevels.Error;
+```
+
+## Settings
+
+| PixelLog setting | Default | What it does |
+|---|---|---|
+| **Max Entries** | 200 | Oldest entries are removed past this many. 0 keeps everything, but the whole log is one text, so keep it to a few hundred. |
+| **Collapse Repeats** | On | The same message at the same level several times in a row becomes one entry: `Picked up 1 coin (x3)`. |
+| **Show Levels** | All | The levels shown. |
+| **Timestamps** | None | **Game Time** shows real time since the game started as `mm:ss`, still counting while the game is paused. **Wall Clock** shows the computer's clock as `HH:mm:ss`. |
+| **Timestamp Color** | Grey | Colour of the timestamps. |
+| **Debug / Info / Event / Warning / Error Style** | | Each level's colour and tag. |
+| **Capture Unity Log** | Off | Also show the Unity Console's messages. See below. |
+
+Set the font and text size on `log.Text` (a `PixelText`), and style the box through `log.Box`. The
+scrolling is set on `log.View`. See [Scrolling](/scrolling) for the scroll view and scrollbar settings.
+
+## Scrolling and old entries
+
+The view's **Stick To Bottom** is on, so the log follows new entries. When the player scrolls up to
+read, it stays put, and when they scroll back to the bottom it follows again. Old entries removed past
+**Max Entries** don't move what the player is reading: the log scrolls up by the height it removed.
+
+```csharp
+log.View.StickToBottom = false;                           // stay where the player is
+log.View.ScrollbarVisibility = ScrollbarMode.Never;       // HUD style; the wheel still scrolls
+log.View.ScrollToBottom();
+```
+
+## Capturing the Unity log
+
+Turn on **Capture Unity Log** (`log.CaptureUnityLog = true`) to show the Unity Console's messages in the
+log while the game runs, including in a build:
+
+| Unity message | Level |
+|---|---|
+| `Debug.Log` | Debug |
+| `Debug.LogWarning` | Warning |
+| `Debug.LogError`, exceptions, failed asserts | Error |
+
+Messages from any thread are queued and added on the main thread. Messages logged while the log itself
+is adding an entry, such as a `Debug.Log` in an `onEntryAdded` listener, aren't captured, so a listener
+can't feed itself. Only the message is shown, not the stack trace.
+
+## Reading entries
+
+```csharp
+foreach (PixelLogEntry e in log.Entries)                  // oldest first, hidden levels included
+    Debug.Log($"{e.Level} {e.Message} x{e.Count} at {e.GameTime}");
+
+log.onEntryAdded.AddListener(e => {
+    if (e.Level == LogLevel.Error) PlayAlarm();
+});
+```
+
+`onEntryAdded` fires for every message, including a repeat folded into the entry before it (its `Count`
+goes up). To show your own text literally in another TextMeshPro text, use
+`PixelLog.EscapeRichText(text)`.
+
+## Notes
+
+- The whole log is one `PixelText`, rebuilt when entries change. That's fast for a few hundred entries.
+  Keep **Max Entries** in that range.
+- Changing **Show Levels** keeps the scroll position where it can, but the text under the player
+  changes. Removing old entries keeps their place.
+- The **Log Box** sample has a simulated event feed with timestamps and a borderless combat log in the
+  corner. Import it from *Package Manager > Bitbox UI > Samples*.

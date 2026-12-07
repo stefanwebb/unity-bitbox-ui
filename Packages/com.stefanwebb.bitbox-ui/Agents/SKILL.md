@@ -1,6 +1,6 @@
 ---
 name: bitbox-ui
-description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, scrolling text boxes and scroll views, speech that follows characters, text input, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
+description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, scrolling text boxes and scroll views, log boxes, speech that follows characters, text input, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
 ---
 
 # Bitbox UI
@@ -39,6 +39,7 @@ https://bitbox-ui.mintlify.site/
 | `PixelScrollView` | Vertical scroll container: clipped `Viewport`, `Content` moved by whole pixels. Wheel, keys, Stick To Bottom. |
 | `PixelScrollbar` | The view's pixel-drawn scrollbar: track, thumb, optional arrow buttons. |
 | `PixelScrollText` | Scrollable word-wrapped text box (a `PixelBox` + scroll view + one `PixelText`): `Value`, `Append`, `AppendLine`. |
+| `PixelLog` | Log box on a `PixelScrollText`: coloured, tagged Debug/Info/Event/Warning/Error entries, timestamps, collapsed repeats, level filter, Max Entries, optional Unity Console capture. `PixelLog.Main`. |
 
 ## Prefabs
 
@@ -126,6 +127,31 @@ view.HasFocus = true;                      // Up/Down, PgUp/PgDn, Home/End scrol
 - With a large `CornerRadius`, set `PixelScrollText.ScrollbarInPadding = false` so the bar clears the curve.
 - The mask clips only top and bottom (TMP fades glyphs at clip edges); content isn't clipped at the sides.
 
+## Log box
+
+```csharp
+PixelLog log = PixelLog.Create(pixelCanvas, 8, 8, 200, 6);   // x, y, width, visible lines; or PixelLog.AddTo(box)
+log.Event("Picked up 3 coins");          // also Debug, Info, Warning, Error, or Log(msg, LogLevel.X)
+PixelLog.Main?.Warning("Low health");    // the most recently enabled log
+log.Timestamps = LogTimestamp.GameTime;  // mm:ss unscaled; or WallClock, None (default)
+log.SetLevelShown(LogLevel.Debug, false);   // or log.ShowLevels = LogLevels.Warning | LogLevels.Error
+log.SetStyle(LogLevel.Error, new LogLevelStyle(Color.red, "X"));   // colour + prefix tag; SetColor, SetPrefix
+log.MaxEntries = 100;                    // oldest dropped (default 200) without moving a scrolled-up reader
+log.CollapseRepeats = true;              // default: same message in a row -> "message (x3)"
+log.CaptureUnityLog = true;              // Debug.Log -> Debug, LogWarning -> Warning, errors/exceptions -> Error
+log.onEntryAdded.AddListener(e => { /* e.Level, e.Message, e.Count, e.GameTime, e.WallClock */ });
+log.Clear();                             // log.Entries is the read-only list, oldest first
+```
+
+- Messages are shown literally (tags and `\n`-style escapes aren't applied). Don't put rich text in a
+  message to colour it: use levels and `SetStyle`. `PixelLog.EscapeRichText(s)` escapes text for other TMP texts.
+- One `PixelText` holds the whole log, redrawn at most once a frame (end of frame; `Rebuild()` forces it).
+  Keep `MaxEntries` to a few hundred.
+- Call `Log` from the main thread. Other threads: `Debug.Log` with `CaptureUnityLog` on.
+- It's non-modal: never pauses or blocks input. Its scroll view has Stick To Bottom on; style the box,
+  text and scrolling through `log.Box`, `log.Text`, `log.View`.
+- Entries added in Edit mode (the menu item's preview) are replaced at Play: the log starts empty.
+
 ## Styling
 
 - **Box:** on `PixelBox`, set `BorderThickness`, `BorderColor`, `Fill`, `FillColor`, `Padding`,
@@ -168,4 +194,4 @@ view.HasFocus = true;                      // Up/Down, PgUp/PgDn, Home/End scrol
 - Opening a Bitbox prefab on its own in Prefab Mode shows it on a plain Canvas, so it looks small and
   unsnapped. Edit it in a scene, on a Pixel Canvas.
 - Samples import into `Assets/Samples/Bitbox UI/<version>/` from *Package Manager > Bitbox UI > Samples*:
-  Dialog Demo, Dialog Styles, Text Input, Speech Follow and Scroll Box.
+  Dialog Demo, Dialog Styles, Text Input, Speech Follow, Scroll Box and Log Box.
