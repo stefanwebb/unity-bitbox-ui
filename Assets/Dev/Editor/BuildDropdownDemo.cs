@@ -11,7 +11,7 @@ namespace BitboxUI.Dev
 {
     /// <summary>
     /// Builds the Dropdown sample scene from scratch: a settings panel of dropdowns (Theme, Corners, Text Size,
-    /// Difficulty, Accent), a preview box they change, a Language dropdown near the bottom that opens upward,
+    /// Margin, Difficulty, Accent), a preview box they change, a Language dropdown near the bottom that opens upward,
     /// a status line, the controls text, Pixel Cursors and the <see cref="DropdownDemo"/> driver. Overwrites
     /// the scene on every run. Run with <c>BitboxUI.Dev.BuildDropdownDemo.Run()</c>.
     /// </summary>
@@ -52,7 +52,7 @@ namespace BitboxUI.Dev
             else Debug.LogWarning("[Bitbox UI] Pixel Cursors prefab not found; the demo will use the OS cursor.");
 
             // Settings panel.
-            int contentH = 4 * RowStep + 15;
+            int contentH = 5 * RowStep + 15;
             var panel = pc.CreateBox(8, 8, 200, 40, 1, Frame, Navy, 4, name: "Settings Panel");
             panel.CutCorners = true;
             panel.SetShadow(2, 2, new Color(0f, 0f, 0f, 0.5f));
@@ -62,10 +62,11 @@ namespace BitboxUI.Dev
             PixelDropdown theme = Row(pc, panel, 0, "Theme", DropdownDemo.ThemeNames, 0, DropdownWidth);
             PixelDropdown corners = Row(pc, panel, 1, "Corners", DropdownDemo.CornerNames, 0, DropdownWidth);
             PixelDropdown textSize = Row(pc, panel, 2, "Text Size", DropdownDemo.TextSizeNames, 0, 0);   // fits its options
-            PixelDropdown difficulty = Row(pc, panel, 3, "Difficulty", DropdownDemo.DifficultyNames, -1, DropdownWidth);
+            PixelDropdown margin = Row(pc, panel, 3, "Margin", DropdownDemo.MarginNames, DropdownDemo.DefaultMargin, DropdownWidth);
+            PixelDropdown difficulty = Row(pc, panel, 4, "Difficulty", DropdownDemo.DifficultyNames, -1, DropdownWidth);
             difficulty.Placeholder = "Choose...";
-            PixelDropdown accent = Row(pc, panel, 4, "Accent", DropdownDemo.AccentNames, DropdownDemo.DefaultAccent, DropdownWidth - 14);
-            var swatch = pc.CreateBox(DropdownX + DropdownWidth - 10, 4 * RowStep + 3, 9, 9, 1, Ink, new Color32(255, 163, 0, 255), 0,
+            PixelDropdown accent = Row(pc, panel, 5, "Accent", DropdownDemo.AccentNames, DropdownDemo.DefaultAccent, DropdownWidth - 14);
+            var swatch = pc.CreateBox(DropdownX + DropdownWidth - 10, 5 * RowStep + 3, 9, 9, 1, Ink, new Color32(255, 163, 0, 255), 0,
                                       panel.Content, "Accent Swatch");
 
             // Preview box: grows with its text.
@@ -98,6 +99,7 @@ namespace BitboxUI.Dev
             so.FindProperty("theme").objectReferenceValue = theme;
             so.FindProperty("corners").objectReferenceValue = corners;
             so.FindProperty("textSize").objectReferenceValue = textSize;
+            so.FindProperty("margin").objectReferenceValue = margin;
             so.FindProperty("difficulty").objectReferenceValue = difficulty;
             so.FindProperty("accent").objectReferenceValue = accent;
             so.FindProperty("language").objectReferenceValue = language;
@@ -105,7 +107,7 @@ namespace BitboxUI.Dev
             so.FindProperty("previewText").objectReferenceValue = previewText;
             so.FindProperty("accentSwatch").objectReferenceValue = swatch;
             var targets = so.FindProperty("accentTargets");
-            var settings = new[] { theme, corners, textSize, difficulty, accent };
+            var settings = new[] { theme, corners, textSize, margin, difficulty, accent };
             targets.arraySize = settings.Length;
             for (int i = 0; i < settings.Length; i++) targets.GetArrayElementAtIndex(i).objectReferenceValue = settings[i];
             so.FindProperty("status").objectReferenceValue = status;

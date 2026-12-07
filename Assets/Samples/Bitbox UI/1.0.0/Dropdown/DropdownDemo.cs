@@ -7,6 +7,8 @@ namespace BitboxUI.Samples
     ///   - Theme recolours the preview box.
     ///   - Corners switches the preview between square, cut and rounded corners.
     ///   - Text Size switches the preview text's font scale (1x or 2x).
+    ///   - Margin sets the space between the preview box's border and its text (PixelBox.Padding); the box
+    ///     grows or shrinks to keep fitting its text.
     ///   - Difficulty (starts with nothing chosen, showing the placeholder) changes the preview's line.
     ///   - Accent is a long list (16 colours) that scrolls; it recolours the highlight, check mark and
     ///     selected border of the settings dropdowns, and the swatch next to it.
@@ -34,6 +36,14 @@ namespace BitboxUI.Samples
         public static readonly string[] CornerNames = { "Square", "Cut", "Rounded" };
 
         public static readonly string[] TextSizeNames = { "Small", "Large" };
+
+        public static readonly string[] MarginNames = { "Tight", "Normal", "Roomy", "Spacious" };
+
+        /// <summary>The preview box's padding for each Margin option, in simulated pixels.</summary>
+        static readonly int[] MarginPixels = { 1, 3, 6, 10 };
+
+        /// <summary>Index of Normal (3 px), the starting margin.</summary>
+        public const int DefaultMargin = 1;
 
         public static readonly string[] DifficultyNames = { "Story", "Easy", "Normal", "Hard", "Nightmare" };
 
@@ -82,6 +92,7 @@ namespace BitboxUI.Samples
         [SerializeField] PixelDropdown theme;
         [SerializeField] PixelDropdown corners;
         [SerializeField] PixelDropdown textSize;
+        [SerializeField] PixelDropdown margin;
         [SerializeField] PixelDropdown difficulty;
         [SerializeField] PixelDropdown accent;
         [SerializeField] PixelDropdown language;
@@ -102,6 +113,7 @@ namespace BitboxUI.Samples
             Listen(theme, i => ApplyTheme(i));
             Listen(corners, ApplyCorners);
             Listen(textSize, i => { if (previewText) previewText.FontScale = i + 1; });
+            Listen(margin, ApplyMargin);
             Listen(difficulty, _ => UpdatePreviewText());
             Listen(accent, ApplyAccent);
             Listen(language, _ => UpdatePreviewText());
@@ -110,6 +122,7 @@ namespace BitboxUI.Samples
             if (theme) ApplyTheme(theme.Value);
             if (corners) ApplyCorners(corners.Value);
             if (textSize && previewText) previewText.FontScale = Mathf.Max(0, textSize.Value) + 1;
+            if (margin) ApplyMargin(margin.Value);
             if (accent) ApplyAccent(accent.Value);
             UpdatePreviewText();
             if (status) status.Value = "Last change: none yet";
@@ -142,6 +155,12 @@ namespace BitboxUI.Samples
             if (!preview || i < 0) return;
             preview.CutCorners = i == 1;
             preview.CornerRadius = i == 2 ? 3 : 0;
+        }
+
+        void ApplyMargin(int i)
+        {
+            // PixelAutoHeight on the preview refits its height to the new padding by itself.
+            if (preview && i >= 0 && i < MarginPixels.Length) preview.Padding = MarginPixels[i];
         }
 
         void ApplyAccent(int i)
