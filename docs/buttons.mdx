@@ -64,6 +64,14 @@ danger.SetColors(fill: new Color32(140, 28, 36, 255), border: new Color32(232, 9
                  labelColor: Color.white);
 ```
 
+Each state is a `PixelColorSet` (border, fill, label), the same type the [dropdown](/dropdown) uses.
+To set one state yourself, derive it with the `PixelColors` helpers that `SetColors` uses:
+
+```csharp
+var look = new PixelColorSet(border: Color.white, fill: new Color32(20, 60, 40, 255), label: Color.white);
+button.HighlightedColors = PixelColors.Highlighted(look, 0.3f);   // a stronger hover
+```
+
 While pressed, the box and label move by **Press Offset**, (0, 1) by default. The box's drop shadow
 stays where it is, so a button with a 1 px shadow below it looks pushed in. Set **Press Offset** to
 (0, 0) for a press that only changes colour. Everything else about the look, such as **Corner

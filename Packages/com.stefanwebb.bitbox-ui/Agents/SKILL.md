@@ -45,6 +45,7 @@ https://bitbox-ui.mintlify.site/
 | `PixelLog` | Log box on a `PixelScrollText`: coloured, tagged Debug/Info/Event/Warning/Error entries, timestamps, collapsed repeats, level filter, Max Entries, optional Unity Console capture. `PixelLog.Main`. |
 | `PixelConsole` | In-game developer console docked to the top: output + input line, toggle key (Backquote), history, Tab completion. Global command registry (`PixelConsole.Register`, `[PixelCommand]`). |
 | `PixelDropdown` | Dropdown box (a `Selectable` on a `PixelBox`): shows the choice, opens a list of options on top of other UI. `Options`, `Value`, `SelectedText`, `onValueChanged`. |
+| `PixelColors` + `PixelColorSet` | Shared control colours: `PixelColorSet` (border, fill, label) per `PixelControlState`, `DefaultFill`/`DefaultAccent`, and `Highlighted/Pressed/Selected/Disabled` helpers that `SetColors` on buttons and dropdowns use. |
 | `PixelIcon` | Tiny pixel-drawn arrow or check mark (no glyph needed), centred in its rect. |
 
 ## Prefabs

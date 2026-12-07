@@ -37,29 +37,6 @@ namespace BitboxUI
     [RequireComponent(typeof(PixelBox))]
     public class PixelDropdown : Selectable, IPointerClickHandler, ISubmitHandler, ICancelHandler
     {
-        /// <summary>How the header currently looks.</summary>
-        public enum State { Normal, Highlighted, Pressed, Selected, Disabled }
-
-        /// <summary>Border, fill and label colours for one header state. The arrow uses the label colour.</summary>
-        [Serializable]
-        public struct ColorSet
-        {
-            public Color border;
-            public Color fill;
-            public Color label;
-
-            public ColorSet(Color border, Color fill, Color label)
-            {
-                this.border = border;
-                this.fill = fill;
-                this.label = label;
-            }
-        }
-
-        /// <summary>Default fill: the package's dark blue.</summary>
-        public static readonly Color DefaultFill = new Color32(20, 24, 46, 255);
-        /// <summary>Default accent (highlight, check mark, selected border): gold.</summary>
-        public static readonly Color DefaultAccent = new Color32(242, 179, 61, 255);
 
         [Header("Options")]
         [Tooltip("The choices, top to bottom. After changing this list from code, call RefreshShownValue() " +
@@ -111,27 +88,31 @@ namespace BitboxUI
         [Tooltip("Mark the current choice with a pixel check mark.")]
         [SerializeField] bool showCheckmark = true;
 
+        // Header states: the arrow uses the label colour. Same derivation as SetColors.
+        static readonly PixelColorSet DefaultLook = new PixelColorSet(Color.white, PixelColors.DefaultFill, Color.white);
+        const float HighlightBrighten = 0.15f;
+
         [Header("Header Colours")]
-        [SerializeField] ColorSet normalColors = new ColorSet(Color.white, DefaultFill, Color.white);
+        [SerializeField] PixelColorSet normalColors = DefaultLook;
         [Tooltip("Pointer over the header.")]
-        [SerializeField] ColorSet highlightedColors = new ColorSet(Color.white, Brighten(DefaultFill, 0.15f), Color.white);
+        [SerializeField] PixelColorSet highlightedColors = PixelColors.Highlighted(DefaultLook, HighlightBrighten);
         [Tooltip("Mouse button held on it, and while the list is open.")]
-        [SerializeField] ColorSet pressedColors = new ColorSet(DefaultAccent, Brighten(DefaultFill, 0.1f), Color.white);
+        [SerializeField] PixelColorSet pressedColors = PixelColors.Selected(DefaultLook, PixelColors.DefaultAccent);
         [Tooltip("Selected for keyboard or gamepad (and after a click).")]
-        [SerializeField] ColorSet selectedColors = new ColorSet(DefaultAccent, Brighten(DefaultFill, 0.1f), Color.white);
+        [SerializeField] PixelColorSet selectedColors = PixelColors.Selected(DefaultLook, PixelColors.DefaultAccent);
         [Tooltip("Not interactable.")]
-        [SerializeField] ColorSet disabledColors = DisabledOf(DefaultFill, Color.white, Color.white);
+        [SerializeField] PixelColorSet disabledColors = PixelColors.Disabled(DefaultLook);
         [Tooltip("Header text colour while nothing is selected.")]
         [SerializeField] Color placeholderColor = new Color32(150, 156, 180, 255);
 
         [Header("List Colours")]
         [SerializeField] Color optionColor = Color.white;
         [Tooltip("Background of the highlighted row.")]
-        [SerializeField] Color highlightColor = DefaultAccent;
+        [SerializeField] Color highlightColor = PixelColors.DefaultAccent;
         [Tooltip("Text of the highlighted row.")]
-        [SerializeField] Color highlightTextColor = DefaultFill;
+        [SerializeField] Color highlightTextColor = PixelColors.DefaultFill;
         [Tooltip("The check mark (on the highlighted row it uses Highlight Text Color).")]
-        [SerializeField] Color checkColor = DefaultAccent;
+        [SerializeField] Color checkColor = PixelColors.DefaultAccent;
 
         [Header("Behaviour")]
         [Tooltip("Show the Hand cursor (PixelCursors) over the header and the options.")]
@@ -155,7 +136,7 @@ namespace BitboxUI
         PixelCanvas _pixelCanvas;
         Canvas _rootCanvas;
         bool _pointerInside, _selected, _blocked, _cursorSet;
-        State _state;
+        PixelControlState _state;
 
         int _highlight = -1;
         int _visibleRows;
@@ -282,11 +263,11 @@ namespace BitboxUI
         public int ListGap { get => listGap; set { listGap = value; if (IsOpen) LayoutList(); } }
         public bool ShowCheckmark { get => showCheckmark; set { showCheckmark = value; if (IsOpen) LayoutList(); } }
 
-        public ColorSet NormalColors { get => normalColors; set { normalColors = value; Refresh(); } }
-        public ColorSet HighlightedColors { get => highlightedColors; set { highlightedColors = value; Refresh(); } }
-        public ColorSet PressedColors { get => pressedColors; set { pressedColors = value; Refresh(); } }
-        public ColorSet SelectedColors { get => selectedColors; set { selectedColors = value; Refresh(); } }
-        public ColorSet DisabledColors { get => disabledColors; set { disabledColors = value; Refresh(); } }
+        public PixelColorSet NormalColors { get => normalColors; set { normalColors = value; Refresh(); } }
+        public PixelColorSet HighlightedColors { get => highlightedColors; set { highlightedColors = value; Refresh(); } }
+        public PixelColorSet PressedColors { get => pressedColors; set { pressedColors = value; Refresh(); } }
+        public PixelColorSet SelectedColors { get => selectedColors; set { selectedColors = value; Refresh(); } }
+        public PixelColorSet DisabledColors { get => disabledColors; set { disabledColors = value; Refresh(); } }
         public Color PlaceholderColor { get => placeholderColor; set { placeholderColor = value; Refresh(); } }
 
         public Color OptionColor { get => optionColor; set { optionColor = value; RefreshRows(); } }
@@ -302,7 +283,7 @@ namespace BitboxUI
         public bool BlockGameInput { get => blockGameInput; set => blockGameInput = value; }
 
         /// <summary>How the header looks right now.</summary>
-        public State CurrentState => _state;
+        public PixelControlState CurrentState => _state;
 
         /// <summary>
         /// Restyle the whole dropdown from a few colours: the header states (Highlighted a brighter fill, Pressed
@@ -311,11 +292,11 @@ namespace BitboxUI
         /// </summary>
         public void SetColors(Color fill, Color border, Color text, Color accent)
         {
-            normalColors = new ColorSet(border, fill, text);
-            highlightedColors = new ColorSet(border, Brighten(fill, 0.15f), text);
-            pressedColors = new ColorSet(accent, Brighten(fill, 0.1f), text);
-            selectedColors = new ColorSet(accent, Brighten(fill, 0.1f), text);
-            disabledColors = DisabledOf(fill, border, text);
+            normalColors = new PixelColorSet(border, fill, text);
+            highlightedColors = PixelColors.Highlighted(normalColors, HighlightBrighten);
+            pressedColors = PixelColors.Selected(normalColors, accent);
+            selectedColors = PixelColors.Selected(normalColors, accent);
+            disabledColors = PixelColors.Disabled(normalColors);
             placeholderColor = Color.Lerp(text, fill, 0.45f);
             optionColor = text;
             highlightColor = accent;
@@ -331,11 +312,11 @@ namespace BitboxUI
             var bar = listView ? listView.Scrollbar : null;
             if (bar)
             {
-                bar.TrackColor = WithAlpha(text, 0.15f);
-                bar.ThumbColor = WithAlpha(text, 0.7f);
+                bar.TrackColor = PixelColors.WithAlpha(text, 0.15f);
+                bar.ThumbColor = PixelColors.WithAlpha(text, 0.7f);
                 bar.HoverColor = accent;
-                bar.ButtonColor = WithAlpha(text, 0.15f);
-                bar.ArrowColor = WithAlpha(text, 0.7f);
+                bar.ButtonColor = PixelColors.WithAlpha(text, 0.15f);
+                bar.ArrowColor = PixelColors.WithAlpha(text, 0.7f);
             }
             Refresh();
             RefreshRows();
@@ -429,7 +410,7 @@ namespace BitboxUI
             if (!pc) throw new InvalidOperationException("[Bitbox UI] PixelDropdown.Create needs a PixelCanvas in the scene.");
             if (!parent) parent = pc.SafeArea;
 
-            PixelBox box = pc.CreateBox(0, 0, Mathf.Max(width, 40), 15, 1, Color.white, DefaultFill, 0, parent, name);
+            PixelBox box = pc.CreateBox(0, 0, Mathf.Max(width, 40), 15, 1, Color.white, PixelColors.DefaultFill, 0, parent, name);
             box.CutCorners = true;
             box.SetShadow(0, 1, new Color(0f, 0f, 0f, 0.6f));
 
@@ -564,7 +545,7 @@ namespace BitboxUI
 
         // ------------------------------------------------------------------ input: header
 
-        bool Blocked => respectModals && Application.isPlaying && PixelModal.InputBlocked && !PixelModal.IsInOpenModal(transform);
+        bool Blocked => respectModals && Application.isPlaying && PixelModal.InputBlockedFor(transform);
 
         /// <summary>True if the event was aimed at the open list or its blocker (children of this header), not the header.</summary>
         bool FromList(PointerEventData e) =>
@@ -889,26 +870,26 @@ namespace BitboxUI
 
         void ApplyState(SelectionState selection)
         {
-            State s;
-            if (selection == SelectionState.Disabled) s = State.Disabled;
-            else if (IsOpen) s = State.Pressed;
-            else if (Blocked) s = _selected ? State.Selected : State.Normal;
-            else if (selection == SelectionState.Pressed) s = State.Pressed;
-            else if (_pointerInside) s = State.Highlighted;
-            else if (_selected) s = State.Selected;
-            else s = State.Normal;
+            PixelControlState s;
+            if (selection == SelectionState.Disabled) s = PixelControlState.Disabled;
+            else if (IsOpen) s = PixelControlState.Pressed;
+            else if (Blocked) s = _selected ? PixelControlState.Selected : PixelControlState.Normal;
+            else if (selection == SelectionState.Pressed) s = PixelControlState.Pressed;
+            else if (_pointerInside) s = PixelControlState.Highlighted;
+            else if (_selected) s = PixelControlState.Selected;
+            else s = PixelControlState.Normal;
             _state = s;
 
-            ColorSet c;
+            PixelColorSet c;
             switch (s)
             {
-                case State.Highlighted:
+                case PixelControlState.Highlighted:
                     c = highlightedColors;
                     if (_selected) c.border = selectedColors.border;   // hovered and selected: show both
                     break;
-                case State.Pressed: c = pressedColors; break;
-                case State.Selected: c = selectedColors; break;
-                case State.Disabled: c = disabledColors; break;
+                case PixelControlState.Pressed: c = pressedColors; break;
+                case PixelControlState.Selected: c = selectedColors; break;
+                case PixelControlState.Disabled: c = disabledColors; break;
                 default: c = normalColors; break;
             }
 
@@ -918,7 +899,7 @@ namespace BitboxUI
                 if (box.BorderColor != c.border) box.BorderColor = c.border;
                 if (box.FillColor != c.fill) box.FillColor = c.fill;
             }
-            Color text = selectedIndex < 0 && s != State.Disabled ? placeholderColor : c.label;
+            Color text = selectedIndex < 0 && s != PixelControlState.Disabled ? placeholderColor : c.label;
             if (label && label.Text.color != text) label.Text.color = text;
             if (arrow && arrow.color != c.label) arrow.color = c.label;
             UpdateCursor();
@@ -1451,37 +1432,5 @@ namespace BitboxUI
                 }
             }
         }
-
-        // ------------------------------------------------------------------ colour helpers
-
-        /// <summary>Raise the brightness; past full brightness, wash toward white instead.</summary>
-        static Color Brighten(Color c, float amount)
-        {
-            Color.RGBToHSV(c, out float h, out float s, out float v);
-            float nv = v + amount;
-            if (nv > 1f) { s = Mathf.Max(0f, s - (nv - 1f)); nv = 1f; }
-            Color r = Color.HSVToRGB(h, s, nv);
-            r.a = c.a;
-            return r;
-        }
-
-        static ColorSet DisabledOf(Color fill, Color border, Color labelColor)
-        {
-            Color f = Scale(Desaturate(fill, 0.6f), 0.8f);
-            return new ColorSet(Color.Lerp(Desaturate(border, 0.6f), f, 0.6f), f,
-                                Color.Lerp(Desaturate(labelColor, 0.6f), f, 0.55f));
-        }
-
-        static Color Scale(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a);
-
-        static Color Desaturate(Color c, float amount)
-        {
-            float grey = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
-            Color r = Color.Lerp(c, new Color(grey, grey, grey, c.a), amount);
-            r.a = c.a;
-            return r;
-        }
-
-        static Color WithAlpha(Color c, float a) => new Color(c.r, c.g, c.b, a);
     }
 }

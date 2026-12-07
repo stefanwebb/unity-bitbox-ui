@@ -106,6 +106,9 @@ dropdown from four colours, use `SetColors`:
 dropdown.SetColors(new Color32(6, 14, 8, 255), Color.green, Color.green, Color.white);
 ```
 
+The header states are `PixelColorSet`s and are derived with the same `PixelColors` helpers as
+[buttons](/buttons#looks), so a dropdown and a button given the same colours look like one family.
+
 Style the list's box through `dropdown.ListBox` (border, fill, corners, shadow) and its scrollbar through
 `dropdown.View.Scrollbar`. The options use the box's text font and font scale: set **Font Override** or
 **Font Scale** on the dropdown's **Label**.

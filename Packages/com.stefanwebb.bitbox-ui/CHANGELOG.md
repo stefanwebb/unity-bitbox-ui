@@ -16,6 +16,9 @@ All notable changes to this package are documented here. The format follows
   and `Clicked`. *GameObject > UI > Bitbox UI > Button*, `PixelButton.Create`, and a Buttons sample.
 - `PixelBox.DrawOffset` shifts what's drawn without moving the rect (the shadow stays put), and
   `PixelModal.InputBlockedFor(transform)` tells UI whether it's blocked by modal UI it isn't inside.
+- `PixelColorSet`, `PixelControlState` and `PixelColors`: the state colours and colour helpers shared
+  by `PixelButton` and `PixelDropdown` (`NormalColors`... and `CurrentState` use them), so your own
+  controls can derive hover, pressed, selected and disabled looks the same way.
 - Rows and columns: `PixelStack` lines up its children side by side or one above the other on whole
   pixels, with spacing, padding, justify (Start, Center, End, Space Between), align (Start, Center,
   End, Stretch), Fit To Content and Same Width / Same Height. It re-lays out when children change, in

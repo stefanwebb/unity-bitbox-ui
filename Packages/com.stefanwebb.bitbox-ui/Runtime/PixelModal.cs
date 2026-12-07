@@ -37,14 +37,7 @@ namespace BitboxUI
         public static bool InputBlockedFor(Transform target)
         {
             if (DismissFrame == Time.frameCount) return true;
-            if (Open.Count == 0) return false;
-            if (!target) return true;
-            foreach (object owner in Open)
-            {
-                Transform t = owner is Component c && c ? c.transform : owner is GameObject g && g ? g.transform : null;
-                if (t && target.IsChildOf(t)) return false;
-            }
-            return true;
+            return Open.Count > 0 && !IsInOpenModal(target);
         }
 
         /// <summary>Register <paramref name="owner"/> as open; with <paramref name="suspend"/>, pause the game.</summary>
@@ -89,14 +82,17 @@ namespace BitboxUI
 
         /// <summary>
         /// True if <paramref name="t"/> is part of open modal UI: it is the object of an open modal owner
-        /// (a component, e.g. a <see cref="PixelDialog"/>) or under it. Widgets inside a modal use this to
-        /// keep handling input while <see cref="InputBlocked"/> blocks everything else.
+        /// (a Component, e.g. a <see cref="PixelDialog"/>, or a GameObject) or under it. Widgets inside a
+        /// modal use this to keep handling input while <see cref="InputBlocked"/> blocks everything else.
         /// </summary>
         public static bool IsInOpenModal(Transform t)
         {
             if (!t) return false;
             foreach (object owner in Open)
-                if (owner is Component c && c && t.IsChildOf(c.transform)) return true;
+            {
+                Transform o = owner is Component c && c ? c.transform : owner is GameObject g && g ? g.transform : null;
+                if (o && t.IsChildOf(o)) return true;
+            }
             return false;
         }
 

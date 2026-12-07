@@ -30,30 +30,6 @@ namespace BitboxUI
     [RequireComponent(typeof(PixelBox))]
     public class PixelButton : Selectable, IPointerClickHandler, ISubmitHandler
     {
-        /// <summary>How the button currently looks.</summary>
-        public enum State { Normal, Highlighted, Pressed, Selected, Disabled }
-
-        /// <summary>Border, fill and label colours for one state.</summary>
-        [Serializable]
-        public struct ColorSet
-        {
-            public Color border;
-            public Color fill;
-            public Color label;
-
-            public ColorSet(Color border, Color fill, Color label)
-            {
-                this.border = border;
-                this.fill = fill;
-                this.label = label;
-            }
-        }
-
-        /// <summary>Default fill: the package's dark blue.</summary>
-        public static readonly Color DefaultFill = new Color32(20, 24, 46, 255);
-        /// <summary>Default border of a selected (keyboard-focused) button: gold.</summary>
-        public static readonly Color DefaultSelectedBorder = new Color32(242, 179, 61, 255);
-
         [Tooltip("The button's text. Empty = the first PixelText in the box's Content. Use Capline alignment " +
                  "(the default) so the capitals are centred vertically.")]
         [SerializeField] PixelText label;
@@ -76,16 +52,18 @@ namespace BitboxUI
         [Tooltip("How far the box and label move while pressed, in simulated pixels (+x right, +y down). The box's " +
                  "drop shadow stays put, so a (0, 1) shadow disappears under a (0, 1) press. (0, 0) = colours only.")]
         [SerializeField] Vector2Int pressOffset = new Vector2Int(0, 1);
-        [SerializeField] ColorSet normalColors = new ColorSet(Color.white, DefaultFill, Color.white);
+        static readonly PixelColorSet DefaultLook = new PixelColorSet(Color.white, PixelColors.DefaultFill, Color.white);
+
+        [SerializeField] PixelColorSet normalColors = DefaultLook;
         [Tooltip("Pointer over the button.")]
-        [SerializeField] ColorSet highlightedColors = HighlightedOf(DefaultFill, Color.white, Color.white);
+        [SerializeField] PixelColorSet highlightedColors = PixelColors.Highlighted(DefaultLook);
         [Tooltip("Mouse button held on it, or briefly after Submit (Enter).")]
-        [SerializeField] ColorSet pressedColors = PressedOf(DefaultFill, Color.white, Color.white);
+        [SerializeField] PixelColorSet pressedColors = PixelColors.Pressed(DefaultLook);
         [Tooltip("Selected for keyboard or gamepad (and after a click). When also hovered, the Highlighted colours " +
                  "are used with this border.")]
-        [SerializeField] ColorSet selectedColors = SelectedOf(DefaultFill, Color.white, DefaultSelectedBorder);
+        [SerializeField] PixelColorSet selectedColors = PixelColors.Selected(DefaultLook, PixelColors.DefaultAccent);
         [Tooltip("Not interactable.")]
-        [SerializeField] ColorSet disabledColors = DisabledOf(DefaultFill, Color.white, Color.white);
+        [SerializeField] PixelColorSet disabledColors = PixelColors.Disabled(DefaultLook);
 
         [Header("Behaviour")]
         [Tooltip("Show the Hand cursor (PixelCursors) while the pointer is over the button and it's interactable.")]
@@ -106,7 +84,7 @@ namespace BitboxUI
         RectTransform _rt;
         bool _pointerInside, _selected, _downBlocked, _blocked, _cursorSet, _flashing;
         float _flashUntil;
-        State _state;
+        PixelControlState _state;
         Vector2Int _labelOffset;
 
         // Last measured label, so text is only re-measured when it changes.
@@ -152,11 +130,11 @@ namespace BitboxUI
         /// <summary>How far the box and label move while pressed, in simulated pixels (+y down).</summary>
         public Vector2Int PressOffset { get => pressOffset; set { pressOffset = value; Refresh(); } }
 
-        public ColorSet NormalColors { get => normalColors; set { normalColors = value; Refresh(); } }
-        public ColorSet HighlightedColors { get => highlightedColors; set { highlightedColors = value; Refresh(); } }
-        public ColorSet PressedColors { get => pressedColors; set { pressedColors = value; Refresh(); } }
-        public ColorSet SelectedColors { get => selectedColors; set { selectedColors = value; Refresh(); } }
-        public ColorSet DisabledColors { get => disabledColors; set { disabledColors = value; Refresh(); } }
+        public PixelColorSet NormalColors { get => normalColors; set { normalColors = value; Refresh(); } }
+        public PixelColorSet HighlightedColors { get => highlightedColors; set { highlightedColors = value; Refresh(); } }
+        public PixelColorSet PressedColors { get => pressedColors; set { pressedColors = value; Refresh(); } }
+        public PixelColorSet SelectedColors { get => selectedColors; set { selectedColors = value; Refresh(); } }
+        public PixelColorSet DisabledColors { get => disabledColors; set { disabledColors = value; Refresh(); } }
 
         /// <summary>Show the Hand cursor while hovered and interactable (needs a PixelCursors).</summary>
         public bool HoverCursor { get => hoverCursor; set { hoverCursor = value; UpdateCursor(); } }
@@ -165,7 +143,7 @@ namespace BitboxUI
         public bool RespectModals { get => respectModals; set { respectModals = value; Refresh(); } }
 
         /// <summary>How the button looks right now.</summary>
-        public State CurrentState => _state;
+        public PixelControlState CurrentState => _state;
 
         /// <summary>
         /// Set all five state colour sets from one base look: Highlighted has a brighter fill, Pressed a
@@ -174,11 +152,11 @@ namespace BitboxUI
         /// </summary>
         public void SetColors(Color fill, Color border, Color labelColor, Color? selectedBorder = null)
         {
-            normalColors = new ColorSet(border, fill, labelColor);
-            highlightedColors = HighlightedOf(fill, border, labelColor);
-            pressedColors = PressedOf(fill, border, labelColor);
-            selectedColors = SelectedOf(fill, labelColor, selectedBorder ?? DefaultSelectedBorder);
-            disabledColors = DisabledOf(fill, border, labelColor);
+            normalColors = new PixelColorSet(border, fill, labelColor);
+            highlightedColors = PixelColors.Highlighted(normalColors);
+            pressedColors = PixelColors.Pressed(normalColors);
+            selectedColors = PixelColors.Selected(normalColors, selectedBorder ?? PixelColors.DefaultAccent);
+            disabledColors = PixelColors.Disabled(normalColors);
             Refresh();
         }
 
@@ -218,7 +196,7 @@ namespace BitboxUI
             if (!pc) throw new InvalidOperationException("[Bitbox UI] PixelButton.Create needs a PixelCanvas in the scene.");
             if (!parent) parent = pc.SafeArea;
 
-            PixelBox box = pc.CreateBox(0, 0, 40, 15, 1, Color.white, DefaultFill, 0, parent, name);
+            PixelBox box = pc.CreateBox(0, 0, 40, 15, 1, Color.white, PixelColors.DefaultFill, 0, parent, name);
             box.CutCorners = true;
             box.SetShadow(0, 1, new Color(0f, 0f, 0f, 0.6f));
             PixelText labelText = pc.CreateText(text, 0, 0, 0, 0, Color.white, 1, TextAlignmentOptions.Capline,
@@ -388,25 +366,25 @@ namespace BitboxUI
         void ApplyState(SelectionState selection)
         {
             bool blocked = Blocked;
-            State s;
-            if (selection == SelectionState.Disabled) s = State.Disabled;
-            else if (blocked) s = _selected ? State.Selected : State.Normal;
-            else if (selection == SelectionState.Pressed || _flashing) s = State.Pressed;
-            else if (_pointerInside) s = State.Highlighted;
-            else if (_selected) s = State.Selected;
-            else s = State.Normal;
+            PixelControlState s;
+            if (selection == SelectionState.Disabled) s = PixelControlState.Disabled;
+            else if (blocked) s = _selected ? PixelControlState.Selected : PixelControlState.Normal;
+            else if (selection == SelectionState.Pressed || _flashing) s = PixelControlState.Pressed;
+            else if (_pointerInside) s = PixelControlState.Highlighted;
+            else if (_selected) s = PixelControlState.Selected;
+            else s = PixelControlState.Normal;
             _state = s;
 
-            ColorSet c;
+            PixelColorSet c;
             switch (s)
             {
-                case State.Highlighted:
+                case PixelControlState.Highlighted:
                     c = highlightedColors;
                     if (_selected) c.border = selectedColors.border;   // hovered and selected: show both
                     break;
-                case State.Pressed: c = pressedColors; break;
-                case State.Selected: c = selectedColors; break;
-                case State.Disabled: c = disabledColors; break;
+                case PixelControlState.Pressed: c = pressedColors; break;
+                case PixelControlState.Selected: c = selectedColors; break;
+                case PixelControlState.Disabled: c = disabledColors; break;
                 default: c = normalColors; break;
             }
 
@@ -415,11 +393,11 @@ namespace BitboxUI
             {
                 if (box.BorderColor != c.border) box.BorderColor = c.border;
                 if (box.FillColor != c.fill) box.FillColor = c.fill;
-                box.DrawOffset = s == State.Pressed ? pressOffset : Vector2Int.zero;
+                box.DrawOffset = s == PixelControlState.Pressed ? pressOffset : Vector2Int.zero;
             }
             var l = Label;
             if (l && l.Text.color != c.label) l.Text.color = c.label;
-            _labelOffset = s == State.Pressed ? pressOffset : Vector2Int.zero;   // applied in Layout (LateUpdate)
+            _labelOffset = s == PixelControlState.Pressed ? pressOffset : Vector2Int.zero;   // applied in Layout (LateUpdate)
             UpdateCursor();
         }
 
@@ -529,48 +507,6 @@ namespace BitboxUI
             if (!f || f.faceInfo.pointSize <= 0f)
                 return Mathf.Max(1, Mathf.RoundToInt(7f * tmp.fontSize / PixelText.DefaultNativePointSize));
             return Mathf.Max(1, Mathf.RoundToInt(f.faceInfo.capLine * PixelText.UnitScale(f, tmp.fontSize)));
-        }
-
-        // ------------------------------------------------------------------ colour helpers
-
-        static ColorSet HighlightedOf(Color fill, Color border, Color labelColor) =>
-            new ColorSet(border, Brighten(fill, 0.2f), labelColor);
-
-        static ColorSet PressedOf(Color fill, Color border, Color labelColor)
-        {
-            Color f = Scale(fill, 0.6f);
-            return new ColorSet(border, f, Color.Lerp(labelColor, f, 0.15f));
-        }
-
-        static ColorSet SelectedOf(Color fill, Color labelColor, Color selectedBorder) =>
-            new ColorSet(selectedBorder, Brighten(fill, 0.1f), labelColor);
-
-        static ColorSet DisabledOf(Color fill, Color border, Color labelColor)
-        {
-            Color f = Scale(Desaturate(fill, 0.6f), 0.8f);
-            return new ColorSet(Color.Lerp(Desaturate(border, 0.6f), f, 0.6f), f,
-                                Color.Lerp(Desaturate(labelColor, 0.6f), f, 0.55f));
-        }
-
-        /// <summary>Raise the brightness; past full brightness, wash toward white instead.</summary>
-        static Color Brighten(Color c, float amount)
-        {
-            Color.RGBToHSV(c, out float h, out float s, out float v);
-            float nv = v + amount;
-            if (nv > 1f) { s = Mathf.Max(0f, s - (nv - 1f)); nv = 1f; }
-            Color r = Color.HSVToRGB(h, s, nv);
-            r.a = c.a;
-            return r;
-        }
-
-        static Color Scale(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a);
-
-        static Color Desaturate(Color c, float amount)
-        {
-            float grey = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
-            Color r = Color.Lerp(c, new Color(grey, grey, grey, c.a), amount);
-            r.a = c.a;
-            return r;
         }
     }
 }
