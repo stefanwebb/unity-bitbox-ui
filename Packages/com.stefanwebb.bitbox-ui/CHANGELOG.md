@@ -7,6 +7,15 @@ All notable changes to this package are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- PixelButton: a clickable button drawn as a PixelBox with a centred PixelText label. It's a uGUI
+  Selectable, so it works with the mouse, arrow keys and Enter, and gamepads through the EventSystem.
+  Normal, Highlighted, Pressed, Selected and Disabled each have border, fill and label colours
+  (`SetColors` derives them all from one look); pressed buttons move down a pixel onto their shadow
+  (Press Offset). Fits its width and height to the label on whole pixels, shows the Hand cursor on
+  hover, and ignores input while a dialog or other modal UI it isn't part of is open. Fires `onClick`
+  and `Clicked`. *GameObject > UI > Bitbox UI > Button*, `PixelButton.Create`, and a Buttons sample.
+- `PixelBox.DrawOffset` shifts what's drawn without moving the rect (the shadow stays put), and
+  `PixelModal.InputBlockedFor(transform)` tells UI whether it's blocked by modal UI it isn't inside.
 - Rows and columns: `PixelStack` lines up its children side by side or one above the other on whole
   pixels, with spacing, padding, justify (Start, Center, End, Space Between), align (Start, Center,
   End, Stretch), Fit To Content and Same Width / Same Height. It re-lays out when children change, in

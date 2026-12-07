@@ -1,0 +1,111 @@
+---
+title: "Buttons"
+description: "Clickable pixel buttons with hover, pressed, selected and disabled looks."
+---
+
+`PixelButton` is a clickable button drawn as a `PixelBox` with a centred `PixelText` label. It sizes
+itself to its label on whole pixels, moves down a pixel when pressed, shows the Hand cursor on hover,
+and works with the mouse, the keyboard and a gamepad.
+
+## Adding a button
+
+Choose *GameObject > UI > Bitbox UI > Button*. It goes on the selected Pixel Canvas element (or the
+canvas's SafeArea) and adds an EventSystem if the scene has none. Buttons get their clicks and keys
+through the EventSystem, so a scene with buttons needs one.
+
+From code:
+
+```csharp
+using BitboxUI;
+
+PixelButton play = PixelButton.Create(menu, "Play", HAlign.Left, VAlign.Top, 8, 8, StartGame);
+play.Clicked += b => Debug.Log(b.Text + " clicked");   // C# event, after onClick
+play.onClick.AddListener(PlaySound);                    // UnityEvent, also in the Inspector
+play.Text = "Continue";                                 // refits straight away
+play.interactable = false;                              // Disabled look, ignores input
+```
+
+`Create` makes the button top-left at (0, 0) if you leave out the position; move it later with
+`button.Place(h, v, x, y)`, which keeps its fitted size. `button.Click()` clicks from code.
+
+## Keyboard and gamepad
+
+`PixelButton` is a uGUI `Selectable`, so the EventSystem moves the selection between buttons with the
+arrow keys or a gamepad stick, and Enter (or the gamepad's South button) presses the selected one.
+Nothing is selected at first: select a button when your menu opens.
+
+```csharp
+EventSystem.current.SetSelectedGameObject(play.gameObject);
+```
+
+Clicking a button also selects it, and clicking the background deselects, as in any uGUI menu. Set
+**Navigation** on the button to choose which button each direction goes to, or **None** to leave it
+out of keyboard navigation.
+
+## Looks
+
+Each state has a border, fill and label colour, which the button writes to its box and label. Set
+colours on the button, not on the `PixelBox`.
+
+| State | When |
+|---|---|
+| **Normal** | Nothing happening. |
+| **Highlighted** | The pointer is over it. |
+| **Pressed** | The mouse button is held on it, or for a moment after Enter. |
+| **Selected** | Selected for the keyboard or gamepad, or the last button clicked. Hovering a selected button shows the Highlighted colours with the Selected border. |
+| **Disabled** | **Interactable** is off. |
+
+To restyle a button in one line, give it a fill, border and label colour. The other states are worked
+out from them: a brighter fill on hover, a darker one when pressed, a gold border when selected, and
+dimmed colours when disabled.
+
+```csharp
+danger.SetColors(fill: new Color32(140, 28, 36, 255), border: new Color32(232, 96, 96, 255),
+                 labelColor: Color.white);
+```
+
+While pressed, the box and label move by **Press Offset**, (0, 1) by default. The box's drop shadow
+stays where it is, so a button with a 1 px shadow below it looks pushed in. Set **Press Offset** to
+(0, 0) for a press that only changes colour. Everything else about the look, such as **Corner
+Radius**, **Cut Corners**, the border thickness and the shadow, is set on the `PixelBox`. Buttons made
+by the menu or by `Create` have a 1 px white border, cut corners, the dark blue fill and a 1 px shadow.
+
+## Size
+
+| PixelButton setting | Default | What it does |
+|---|---|---|
+| **Fit Width** | On | Width = label width + **Padding X** on each side + the box's border and padding. Off: set the width yourself, and the label is centred in it. |
+| **Padding X** | 6 | Space left and right of the label, in simulated pixels. |
+| **Min Width** | 0 | Narrowest fitted width, e.g. so a row of short buttons all match. |
+| **Fit Height** | On | Height = the capitals' height (7 px in m5x7) + **Padding Y** above and below + the box's border and padding: 15 px by default. |
+| **Padding Y** | 3 | Space above and below the capitals. |
+
+Fitting is skipped on an axis whose anchors are stretched, where the parent sets the size. Size text
+with **Font Scale** on the label's `PixelText` as usual; the button refits.
+
+## Dialogs and modal UI
+
+While a dialog, text input or other modal UI is open, buttons ignore the pointer and keys, and so
+does the frame the dialog is dismissed on, so the click or Enter that closes a dialog never presses a
+button behind it. Buttons *inside* the modal's own hierarchy keep working: if you open a pause menu
+with `PixelModal.Begin(pauseMenu, true)`, the buttons under `pauseMenu` still respond. Turn off
+**Respect Modals** on a button that should always work.
+
+<Warning>
+  Don't put buttons in a `PixelDialog`. A dialog closes on any left-click, including a click on a
+  button inside it. Use buttons for menus, HUDs and panels.
+</Warning>
+
+While a modal pauses the game (`Time.timeScale = 0`), buttons inside it still work: uGUI events don't depend on
+time, and the pressed flash uses unscaled time.
+
+<Tip>
+  To keep gameplay from also reacting to a click on a button, check
+  `EventSystem.current.IsPointerOverGameObject()` before handling the click.
+</Tip>
+
+## Sample
+
+The **Buttons** sample has default, primary, danger and disabled buttons, a wide fixed-width button
+that enables the disabled one, a rounded button with a colour-only press, and a status line that
+counts clicks. Use the mouse, or the arrow keys and Enter.

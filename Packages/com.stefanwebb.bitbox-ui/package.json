@@ -53,6 +53,11 @@
       "path": "Samples~/Speech Follow"
     },
     {
+      "displayName": "Buttons",
+      "description": "Pixel buttons in several styles (default, primary, danger, disabled, wide, rounded) with hover, pressed and selected looks and a click counter. Mouse to hover and click; arrow keys to move and Enter to press.",
+      "path": "Samples~/Buttons"
+    },
+    {
       "displayName": "Layout",
       "description": "Rows and columns with PixelStack and PixelAnchor: three buttons centred on the screen, a menu column, a toolbar with Space Between and a column of rows. Keys 1-6 change the middle stack live: direction, justify, align, add, remove and fit to content.",
       "path": "Samples~/Layout"
