@@ -1,6 +1,6 @@
 ---
 name: bitbox-ui
-description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, speech that follows characters, text input, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
+description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, speech that follows characters, text input, rows and columns (layout), pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
 ---
 
 # Bitbox UI
@@ -31,6 +31,8 @@ https://bitbox-ui.mintlify.site/
 | `PixelBoxAnimator` | Grow-in and shrink-out animation. |
 | `PixelDialog` | Modal message: `Open`, `Append`, `Close`. Closes on Enter or left-click. |
 | `PixelTypewriter` | Types the text out. Used automatically by a `PixelDialog` on the same object. |
+| `PixelStack` | Lays out its direct children in a Row or Column: `Spacing`, `Padding`, `Justify`, `Align` (Stretch sizes children), `FitWidth`/`FitHeight` (wrap the children), `SameWidth`/`SameHeight`. |
+| `PixelAnchor` | Keeps an element at an `HAlign`/`VAlign` position in its parent with px offsets (component form of `PixelLayout.Place`), never on half pixels. |
 | `PixelDock` | Snaps a box to the Top, Middle or Bottom of its parent, with `Margin` and `Width` (0 = full width). |
 | `PixelFollow` | Keeps a box above a world point, such as a speaker's head. Overrides `PixelDock` while it has a target. |
 | `PixelTextInput` + `TypeToOpen` | Single-line input box. `TypeToOpen` opens it when the player starts typing. |
@@ -93,6 +95,37 @@ box.FitHeightToText(2);           // PixelAutoHeight, at least two lines
 box.gameObject.AddComponent<PixelDock>().Position = DockPosition.Bottom;
 ```
 
+## Rows and columns
+
+Layout is the hierarchy: a parent with `PixelStack` lines up its children; `PixelAnchor` on that parent
+places it on the screen. Three buttons centred on the screen:
+
+```text
+SafeArea
+└── Buttons   PixelAnchor (Center, Middle) + PixelStack (Row, Fit To Content, Spacing 4)
+    ├── Play  ├── Options  └── Quit        (PixelBoxes or buttons, each keeps its own size)
+```
+
+```csharp
+PixelStack row = PixelStack.Create(pixelCanvas.SafeArea, StackDirection.Row, HAlign.Center, VAlign.Middle, spacing: 4);
+pixelCanvas.CreateBox(0, 0, 48, 15, parent: row.GetComponent<RectTransform>());   // children: just parent them
+PixelStack inner = PixelStack.Create(column.GetComponent<RectTransform>(), StackDirection.Row);  // nested: no anchor
+row.Justify = StackJustify.SpaceBetween;  row.Align = StackAlign.Stretch;  row.SetPadding(4);
+row.Layout();                              // only if you need the new positions this frame
+```
+
+- Menu items: *GameObject > UI > Bitbox UI > Row / Column* (an empty centred, fitted stack).
+- Put the stack **on a PixelBox** to frame the children: they go inside its border, padding and title
+  bar, the box fits them, and its Content/Title objects are skipped. Menu panel = box + Column +
+  `Align = Stretch` (all buttons as wide as the widest). Toolbar = box + `PixelAnchor(Stretch, Bottom, 4, 4)`
+  + Row + `Justify = SpaceBetween` + `FitWidth = false`.
+- Skipped children: inactive, with a `PixelAnchor`, or `LayoutElement.ignoreLayout`. Don't give nested
+  stacks a PixelAnchor (it makes the parent skip them).
+- The stack drives children's anchors and position (and size on Stretch / Same axes): don't set them.
+  Don't stretch an axis a child sizes itself (e.g. `PixelAutoHeight` height in a Row with Stretch).
+- Justify only matters on an axis without Fit. Turning Fit off keeps the fitted size.
+- Don't use uGUI `HorizontalLayoutGroup`/`ContentSizeFitter` for pixel UI: fractional sizes.
+
 ## Styling
 
 - **Box:** on `PixelBox`, set `BorderThickness`, `BorderColor`, `Fill`, `FillColor`, `Padding`,
@@ -135,4 +168,4 @@ box.gameObject.AddComponent<PixelDock>().Position = DockPosition.Bottom;
 - Opening a Bitbox prefab on its own in Prefab Mode shows it on a plain Canvas, so it looks small and
   unsnapped. Edit it in a scene, on a Pixel Canvas.
 - Samples import into `Assets/Samples/Bitbox UI/<version>/` from *Package Manager > Bitbox UI > Samples*:
-  Dialog Demo, Dialog Styles, Text Input and Speech Follow.
+  Dialog Demo, Dialog Styles, Text Input, Speech Follow and Layout.

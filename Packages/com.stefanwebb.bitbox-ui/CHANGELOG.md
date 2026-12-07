@@ -4,6 +4,16 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Rows and columns: `PixelStack` lines up its children side by side or one above the other on whole
+  pixels, with spacing, padding, justify (Start, Center, End, Space Between), align (Start, Center,
+  End, Stretch), Fit To Content and Same Width / Same Height. It re-lays out when children change, in
+  the Editor too, frames its children when it's on a `PixelBox`, and nests. `PixelAnchor` keeps an
+  element at an aligned position in its parent (e.g. centred on the screen) without half pixels.
+  *GameObject > UI > Bitbox UI > Row / Column* menu items and a Layout sample.
+
 ## [1.0.3] - 2026-12-06
 
 ### Fixed

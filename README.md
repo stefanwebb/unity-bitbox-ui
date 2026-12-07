@@ -29,7 +29,7 @@ git clone https://github.com/stefanwebb/unity-bitbox-ui
 ```
 
 Open the folder in Unity 6, open `Assets/Samples/Bitbox UI/1.0.0/Dialog Demo/Dialog Demo.unity` and
-press Play. The other samples are next to it: Dialog Styles, Text Input and Speech Follow.
+press Play. The other samples are next to it: Dialog Styles, Text Input, Speech Follow and Layout.
 
 ## Use it
 
@@ -50,6 +50,7 @@ dialog.Open("The bridge is out. You'll have to find another way across.");
 The [documentation](https://bitbox-ui.mintlify.site/) has the rest: the
 [quickstart](https://bitbox-ui.mintlify.site/quickstart), [dialogs](https://bitbox-ui.mintlify.site/dialogs)
 (typewriter and streamed text, docking, following a character, styling and text input), the
+[layout](https://bitbox-ui.mintlify.site/layout) (rows, columns and centring), the
 [Pixel Canvas](https://bitbox-ui.mintlify.site/pixel-canvas), [fonts](https://bitbox-ui.mintlify.site/fonts),
 [cursors](https://bitbox-ui.mintlify.site/cursors) and the
 [Claude Code skill](https://bitbox-ui.mintlify.site/quickstart#using-claude-code).

@@ -51,6 +51,11 @@
       "displayName": "Speech Follow",
       "description": "LucasArts-style speech text that follows a walking pixel-art character (PixelFollow). Click or Enter for the next line; P cycles the follow modes.",
       "path": "Samples~/Speech Follow"
+    },
+    {
+      "displayName": "Layout",
+      "description": "Rows and columns with PixelStack and PixelAnchor: three buttons centred on the screen, a menu column, a toolbar with Space Between and a column of rows. Keys 1-6 change the middle stack live: direction, justify, align, add, remove and fit to content.",
+      "path": "Samples~/Layout"
     }
   ]
 }

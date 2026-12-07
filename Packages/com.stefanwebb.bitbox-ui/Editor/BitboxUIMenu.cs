@@ -89,6 +89,27 @@ namespace BitboxUI.Editor
         }
 
         /// <summary>
+        /// Add an empty row: a <see cref="PixelStack"/> that lines its children up side by side, fitted to
+        /// them and centred by a <see cref="PixelAnchor"/>. Created under the selected object, or the
+        /// canvas's SafeArea. Add children (e.g. boxes) to it.
+        /// </summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Row", false, 2060)]
+        public static void CreateRowMenu(MenuCommand cmd) => CreateStackMenu(cmd, StackDirection.Row);
+
+        /// <summary>Add an empty column: like Row, but its children go one above the other.</summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Column", false, 2061)]
+        public static void CreateColumnMenu(MenuCommand cmd) => CreateStackMenu(cmd, StackDirection.Column);
+
+        static void CreateStackMenu(MenuCommand cmd, StackDirection direction)
+        {
+            var (_, parent) = ResolveParent(cmd);
+            var stack = PixelStack.Create(parent, direction, BitboxUI.HAlign.Center, BitboxUI.VAlign.Middle);
+            GameObjectUtility.EnsureUniqueNameForSibling(stack.gameObject);
+            Undo.RegisterCreatedObjectUndo(stack.gameObject, "Create " + direction);
+            Selection.activeGameObject = stack.gameObject;
+        }
+
+        /// <summary>
         /// Add an instance of one of the package's dialog prefabs to the Pixel Canvas's Display (the whole
         /// screen, so its PixelDock snaps to the real screen edges), creating a canvas if there isn't one.
         /// </summary>
