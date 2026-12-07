@@ -57,6 +57,10 @@ namespace BitboxUI.Dev
             live.Align = StackAlign.Center;
             live.FitWidth = false;
             live.FitHeight = false;
+            // An empty stack doesn't fit itself, but set the frame size explicitly anyway: Fit was on while
+            // the settings above were applied, and turning it off keeps whatever size the stack had.
+            frame.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 256);
+            frame.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, 112);
             foreach (string label in new[] { "Play", "Options", "Quit" })
                 CreateButton(frame.rectTransform, label);
 

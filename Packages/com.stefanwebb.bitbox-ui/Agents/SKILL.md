@@ -124,6 +124,7 @@ row.Layout();                              // only if you need the new positions
 - The stack drives children's anchors and position (and size on Stretch / Same axes): don't set them.
   Don't stretch an axis a child sizes itself (e.g. `PixelAutoHeight` height in a Row with Stretch).
 - Justify only matters on an axis without Fit. Turning Fit off keeps the fitted size.
+- A stack with no children keeps its size, so adding one to an existing panel doesn't shrink it. Fit ignores a PixelBox's title width.
 - Don't use uGUI `HorizontalLayoutGroup`/`ContentSizeFitter` for pixel UI: fractional sizes.
 
 ## Styling

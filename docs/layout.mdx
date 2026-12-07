@@ -98,6 +98,8 @@ Space Between** and **Fit Width** off.
   such as the height of a box with auto-height text in a row.
 - **A nested stack ignores its parent:** remove its PixelAnchor.
 - **Turning Fit off:** the stack keeps its fitted size. Set the size you want afterwards.
+- **Empty stacks:** a stack with no children keeps its size, so adding one to an existing panel doesn't shrink it.
+- **Titles:** Fit wraps the children, not a PixelBox's title text; if the title is wider than the children, turn Fit Width off and set the width.
 
 The **Layout** sample shows a live row of three buttons (keys 1 to 6 change it), a menu column, a
 toolbar with Space Between and a column of rows.

@@ -45,8 +45,9 @@ namespace BitboxUI
     /// with <see cref="PixelAutoHeight"/> just works) unless Stretch, Same Width or Same Height size them.
     ///
     /// With Fit To Content the stack sizes itself to wrap its children plus padding, so a
-    /// <see cref="PixelAnchor"/> on the same object can centre the whole group on the screen. Stacks nest:
-    /// a column whose children are rows, and so on.
+    /// <see cref="PixelAnchor"/> on the same object can centre the whole group on the screen. A stack with
+    /// no children to lay out keeps its size, so adding a PixelStack to an existing panel doesn't shrink it
+    /// until it has children. Stacks nest: a column whose children are rows, and so on.
     ///
     /// On a <see cref="PixelBox"/>, the children go inside the box's border and padding (and below its
     /// title bar), and the box's Content and Title objects are skipped, so the box frames its children.
@@ -81,10 +82,10 @@ namespace BitboxUI
                  "(full height in a Row, full width in a Column).")]
         [SerializeField] StackAlign align = StackAlign.Center;
 
-        [Tooltip("Size the stack's width to wrap its children plus padding.")]
+        [Tooltip("Size the stack's width to wrap its children plus padding. A stack with no children keeps its size.")]
         [SerializeField] bool fitWidth = true;
 
-        [Tooltip("Size the stack's height to wrap its children plus padding.")]
+        [Tooltip("Size the stack's height to wrap its children plus padding. A stack with no children keeps its size.")]
         [SerializeField] bool fitHeight = true;
 
         [Tooltip("Make every child as wide as the widest one.")]
@@ -93,14 +94,13 @@ namespace BitboxUI
         [Tooltip("Make every child as tall as the tallest one.")]
         [SerializeField] bool sameHeight;
 
-        // Each child's own size, remembered while the stack drives it (Stretch, Same Width/Height), so it
-        // can be measured again and given back when the stack stops driving it.
-        struct SizeMemo
-        {
-            public RectTransform rect;
-            public Vector2 natural;
-            public Vector2 applied;   // size the stack set per axis; NaN = not driven on that axis
-        }
+        // Each child's own size (parallel lists), so an axis the stack drives (Stretch, Same Width/Height)
+        // is always measured from the child's own size, never from the size the stack gave it, and the
+        // size can be given back when the stack stops driving it. Serialized because Unity saves driven
+        // RectTransform values as 0: without these, a reopened scene or a domain reload would measure a
+        // stretched child as 0 wide and a fitted, stretched column would collapse.
+        [SerializeField, HideInInspector] List<RectTransform> ownSizeRects = new List<RectTransform>();
+        [SerializeField, HideInInspector] List<Vector2> ownSizes = new List<Vector2>();
 
         static readonly List<ILayoutIgnorer> s_Ignorers = new List<ILayoutIgnorer>();
         static readonly Vector2 NotDriven = new Vector2(float.NaN, float.NaN);
@@ -108,7 +108,9 @@ namespace BitboxUI
 
         readonly List<RectTransform> _items = new List<RectTransform>();
         readonly List<Vector2> _natural = new List<Vector2>();
-        readonly List<SizeMemo> _memos = new List<SizeMemo>();
+        readonly List<Vector2> _applied = new List<Vector2>();   // parallel to ownSizes: size this stack set
+                                                                 // per axis this session; NaN = not driven / unknown
+        bool _ownSizesChanged;
         DrivenRectTransformTracker _tracker;
         Vector2Int _maxSize;      // largest child size (for Same Width/Height)
         Vector2Int _content;      // children + spacing + padding: the Fit To Content size
@@ -186,6 +188,7 @@ namespace BitboxUI
         {
             _parentKnown = false;
             if (padding == null) padding = new RectOffset();
+            PruneOwnSizes();
             SetDirty();
             Layout();
         }
@@ -205,9 +208,7 @@ namespace BitboxUI
 
         void OnTransformChildrenChanged()
         {
-            // Forget children that left.
-            for (int i = _memos.Count - 1; i >= 0; i--)
-                if (!_memos[i].rect || _memos[i].rect.parent != transform) _memos.RemoveAt(i);
+            PruneOwnSizes();
             SetDirty();
         }
 
@@ -357,36 +358,89 @@ namespace BitboxUI
             }
         }
 
-        int FindMemo(RectTransform rt)
+        // ------------------------------------------------------------------ own sizes
+
+        /// <summary>Keep the own-size lists parallel and drop children that were destroyed or moved away.</summary>
+        void PruneOwnSizes()
         {
-            for (int i = 0; i < _memos.Count; i++)
-                if (_memos[i].rect == rt) return i;
+            if (ownSizeRects == null) ownSizeRects = new List<RectTransform>();
+            if (ownSizes == null) ownSizes = new List<Vector2>();
+            int n = Mathf.Min(ownSizeRects.Count, ownSizes.Count);
+            if (ownSizeRects.Count > n) { ownSizeRects.RemoveRange(n, ownSizeRects.Count - n); _ownSizesChanged = true; }
+            if (ownSizes.Count > n) { ownSizes.RemoveRange(n, ownSizes.Count - n); _ownSizesChanged = true; }
+            if (_applied.Count > n) _applied.RemoveRange(n, _applied.Count - n);
+            while (_applied.Count < n) _applied.Add(NotDriven);   // after loading: nothing applied this session
+
+            for (int i = n - 1; i >= 0; i--)
+            {
+                RectTransform r = ownSizeRects[i];
+                if (r && r.parent == transform) continue;
+                ownSizeRects.RemoveAt(i);
+                ownSizes.RemoveAt(i);
+                _applied.RemoveAt(i);
+                _ownSizesChanged = true;
+            }
+        }
+
+        int FindOwnSize(RectTransform rt)
+        {
+            if (_applied.Count != ownSizeRects.Count || ownSizes.Count != ownSizeRects.Count) PruneOwnSizes();
+            for (int i = 0; i < ownSizeRects.Count; i++)
+                if (ownSizeRects[i] == rt) return i;
             return -1;
         }
 
-        /// <summary>The child's own size: its current size, or the size it had before the stack drove it.</summary>
-        Vector2 NaturalSize(RectTransform child)
+        /// <summary>
+        /// The child's own size. On an axis the stack doesn't drive, that's its current size. On an axis it
+        /// drives, it's the remembered own size, never the driven size, unless something else resized the
+        /// child this session (e.g. a script): then that new size becomes its own.
+        /// </summary>
+        Vector2 NaturalSize(RectTransform child, bool driveW, bool driveH)
         {
             Vector2 cur = child.rect.size;
-            int m = FindMemo(child);
+            int m = FindOwnSize(child);
             if (m < 0)
             {
-                _memos.Add(new SizeMemo { rect = child, natural = cur, applied = NotDriven });
+                // First sight: the stack hasn't driven it yet, so its current size is its own.
+                ownSizeRects.Add(child);
+                ownSizes.Add(cur);
+                _applied.Add(NotDriven);
+                _ownSizesChanged = true;
                 return cur;
             }
-            SizeMemo e = _memos[m];
+
+            Vector2 own = ownSizes[m], applied = _applied[m];
             for (int a = 0; a < 2; a++)
             {
-                if (float.IsNaN(e.applied[a])) e.natural[a] = cur[a];
-                else if (Mathf.Abs(cur[a] - e.applied[a]) > 0.01f)
+                bool driven = a == 0 ? driveW : driveH;
+                bool appliedKnown = !float.IsNaN(applied[a]);
+                bool atApplied = appliedKnown && Mathf.Abs(cur[a] - applied[a]) <= 0.01f;
+                if (!driven)
                 {
-                    // Something else resized it (e.g. PixelAutoHeight, or you): that's its own size now.
-                    e.natural[a] = cur[a];
-                    e.applied[a] = float.NaN;
+                    // Still at the size the stack gave it: it's about to get its own size back. Otherwise
+                    // the current size is its own.
+                    if (!atApplied) own[a] = cur[a];
+                }
+                else if (appliedKnown && !atApplied && cur[a] > 0.5f)
+                {
+                    // Driven, but something else resized it since the stack did: that's its own size now.
+                    // (Applied is unknown after loading, when the saved driven size is 0: keep the own size.)
+                    own[a] = cur[a];
                 }
             }
-            _memos[m] = e;
-            return e.natural;
+            if (own != ownSizes[m]) { ownSizes[m] = own; _ownSizesChanged = true; }
+            return own;
+        }
+
+        /// <summary>In the Editor, make own-size changes stick on prefab instances too.</summary>
+        void RecordOwnSizes()
+        {
+            if (!_ownSizesChanged) return;
+            _ownSizesChanged = false;
+#if UNITY_EDITOR
+            if (!Application.isPlaying && UnityEditor.PrefabUtility.IsPartOfPrefabInstance(this))
+                UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(this);
+#endif
         }
 
         /// <summary>Bottom-up: find the children and their sizes, and the size that wraps them.</summary>
@@ -395,18 +449,20 @@ namespace BitboxUI
             _items.Clear();
             _natural.Clear();
             PixelBox box = HostBox();
+            bool driveW = DrivesChildWidth, driveH = DrivesChildHeight;
             int maxW = 0, maxH = 0;
             for (int i = 0; i < transform.childCount; i++)
             {
                 Transform t = transform.GetChild(i);
                 if (!IsItem(t, box)) continue;
                 var child = (RectTransform)t;
-                Vector2 nat = NaturalSize(child);
+                Vector2 nat = NaturalSize(child, driveW, driveH);
                 if (child.TryGetComponent(out PixelStack cs) && cs.isActiveAndEnabled)
                 {
                     cs.Measure();
-                    if (cs.fitWidth) nat.x = cs._content.x;
-                    if (cs.fitHeight) nat.y = cs._content.y;
+                    bool fits = cs._items.Count > 0;   // an empty stack keeps its own size
+                    if (fits && cs.fitWidth) nat.x = cs._content.x;
+                    if (fits && cs.fitHeight) nat.y = cs._content.y;
                 }
                 _items.Add(child);
                 _natural.Add(nat);
@@ -452,11 +508,14 @@ namespace BitboxUI
             RectTransform rt = Rect;
             _tracker.Clear();
 
-            // Fit To Content, unless a parent stack sizes this axis or the anchors stretch it.
+            // Fit To Content, unless a parent stack sizes this axis or the anchors stretch it. An empty
+            // stack keeps its size, so adding a PixelStack to a sized panel doesn't shrink it to its padding
+            // before it has children.
             PixelStack parent = LayingOutParent();
-            bool fitW = fitWidth && !(parent && parent.DrivesChildWidth) &&
+            bool hasItems = _items.Count > 0;
+            bool fitW = hasItems && fitWidth && !(parent && parent.DrivesChildWidth) &&
                         Mathf.Approximately(rt.anchorMin.x, rt.anchorMax.x);
-            bool fitH = fitHeight && !(parent && parent.DrivesChildHeight) &&
+            bool fitH = hasItems && fitHeight && !(parent && parent.DrivesChildHeight) &&
                         Mathf.Approximately(rt.anchorMin.y, rt.anchorMax.y);
             DrivenTransformProperties self = 0;
             if (fitW) self |= DrivenTransformProperties.SizeDeltaX;
@@ -524,6 +583,7 @@ namespace BitboxUI
 
             _signature = Signature();
             _dirty = false;
+            RecordOwnSizes();
         }
 
         /// <summary>Put a child's top-left corner at (x, y) pixels from the stack's top-left corner (y down).</summary>
@@ -534,13 +594,8 @@ namespace BitboxUI
             if (driveH) props |= DrivenTransformProperties.SizeDeltaY;
             _tracker.Add(this, child, props);
 
-            int m = FindMemo(child);
-            if (m >= 0)
-            {
-                SizeMemo e = _memos[m];
-                e.applied = new Vector2(driveW ? size.x : float.NaN, driveH ? size.y : float.NaN);
-                _memos[m] = e;
-            }
+            int m = FindOwnSize(child);
+            if (m >= 0) _applied[m] = new Vector2(driveW ? size.x : float.NaN, driveH ? size.y : float.NaN);
 
             // Fixed anchors at the stack's top-left corner; the size is then just sizeDelta. Writing it
             // keeps the child's size when its anchors were stretched before, gives a child stack its
