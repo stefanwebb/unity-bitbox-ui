@@ -29,6 +29,8 @@ boxes and pixel cursors.
   EventSystem if the scene has none. Or drag `Prefabs/Pixel Canvas.prefab` into the scene.
 - *GameObject > UI > Bitbox UI > Pixel Box / Pixel Text / Pixel Text Box (Auto Height)* add elements.
 - *GameObject > UI > Bitbox UI > Dialog / Notice / RPG Text Box* add a ready-made dialog (see Prefabs).
+- *GameObject > UI > Bitbox UI > Scroll Text Box* adds a scrollable text box with a pixel scrollbar;
+  *Scroll View* adds an empty scroll view for your own content.
 - *GameObject > UI > Bitbox UI > Pixel Cursors* adds the pixel cursors (Arrow by default). Add
   **PixelCursorHover** to a UI element to change the cursor while the pointer is over it, e.g. Text on
   an input box. It checks the element's rect by default, so it works on a `PixelBox` with no EventSystem.

@@ -64,6 +64,19 @@ namespace BitboxUI
             if (Suspending.Remove(owner) && Suspending.Count == 0) Time.timeScale = _savedTimeScale;
         }
 
+        /// <summary>
+        /// True if <paramref name="t"/> is part of open modal UI: it is the object of an open modal owner
+        /// (a component, e.g. a <see cref="PixelDialog"/>) or under it. Widgets inside a modal use this to
+        /// keep handling input while <see cref="InputBlocked"/> blocks everything else.
+        /// </summary>
+        public static bool IsInOpenModal(Transform t)
+        {
+            if (!t) return false;
+            foreach (object owner in Open)
+                if (owner is Component c && c && t.IsChildOf(c.transform)) return true;
+            return false;
+        }
+
         /// <summary>Note that this frame's click/key dismissed a modal.</summary>
         public static void MarkDismissed() => DismissFrame = Time.frameCount;
 

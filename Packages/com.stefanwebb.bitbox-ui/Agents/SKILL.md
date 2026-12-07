@@ -1,6 +1,6 @@
 ---
 name: bitbox-ui
-description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, speech that follows characters, text input, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
+description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, scrolling text boxes and scroll views, speech that follows characters, text input, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
 ---
 
 # Bitbox UI
@@ -35,7 +35,10 @@ https://bitbox-ui.mintlify.site/
 | `PixelFollow` | Keeps a box above a world point, such as a speaker's head. Overrides `PixelDock` while it has a target. |
 | `PixelTextInput` + `TypeToOpen` | Single-line input box. `TypeToOpen` opens it when the player starts typing. |
 | `PixelCursors` + `PixelCursorHover` | Pixel-art mouse cursors at the canvas's pixel size (`Prefabs/Pixel Cursors.prefab`: Arrow, Text, Hand, Zoom). `PixelCursorHover` switches shape over an element; its default Rect Bounds detection works on a `PixelBox`. |
-| `PixelModal` | Shared modal state: `InputBlocked`, pausing. |
+| `PixelModal` | Shared modal state: `InputBlocked`, pausing, `IsInOpenModal(transform)`. |
+| `PixelScrollView` | Vertical scroll container: clipped `Viewport`, `Content` moved by whole pixels. Wheel, keys, Stick To Bottom. |
+| `PixelScrollbar` | The view's pixel-drawn scrollbar: track, thumb, optional arrow buttons. |
+| `PixelScrollText` | Scrollable word-wrapped text box (a `PixelBox` + scroll view + one `PixelText`): `Value`, `Append`, `AppendLine`. |
 
 ## Prefabs
 
@@ -93,6 +96,36 @@ box.FitHeightToText(2);           // PixelAutoHeight, at least two lines
 box.gameObject.AddComponent<PixelDock>().Position = DockPosition.Bottom;
 ```
 
+## Scrolling
+
+```csharp
+// A scroll text box: top-left x/y, width, visible lines. Or PixelScrollText.AddTo(existingBox, text).
+PixelScrollText log = PixelScrollText.Create(pixelCanvas, 8, 8, 200, 6, "Welcome back.");
+log.AppendLine("You found a key.");        // also Append(string), Value = "...", Clear()
+log.View.StickToBottom = true;             // follow new lines until the player scrolls up
+log.View.ScrollbarVisibility = ScrollbarMode.AutoHideAndExpand;   // default AutoHide keeps the bar's space
+log.View.Scrollbar.ArrowButtons = true;    // Width, colours, MinThumbLength on PixelScrollbar
+
+// Your own content: children under view.Content, anchored to its top with a height (not stretched).
+PixelScrollView view = PixelScrollView.Create(box.Content);   // fills the parent, with a scrollbar
+view.ContentChanged();                     // re-measure now (else next frame), e.g. before ScrollIntoView
+view.ScrollIntoView(itemRect);             // also ScrollTo/ScrollBy(px), ScrollBySteps, ScrollByPages,
+                                           // ScrollToTop/Bottom; ScrollOffset, MaxScroll, onScroll
+view.HasFocus = true;                      // Up/Down, PgUp/PgDn, Home/End scroll it (or FocusOnClick)
+```
+
+- Offsets are whole pixels. `ScrollStep` 0 = one line of the first PixelText in Content (12 with m5x7);
+  `SnapToStep` keeps the offset on whole lines.
+- Content height = lowest child bottom edge (Content Sizing **Fit Children**), or set `view.ContentHeight`
+  (switches to **Manual**). A child stretched to Content's full height can never shrink it.
+- Width-dependent children (wrapped text) should re-measure on `view.ViewportResized`.
+- Input is ignored while a `PixelModal` is open unless the view is inside it (`IgnoreInputWhileModal`).
+  A `PixelDialog` closes on any click, including on a scrollbar inside it.
+- Don't add a `PixelAutoHeight` to a `PixelScrollText` box: the box has a fixed height; use
+  `SetVisibleLines(n)`.
+- With a large `CornerRadius`, set `PixelScrollText.ScrollbarInPadding = false` so the bar clears the curve.
+- The mask clips only top and bottom (TMP fades glyphs at clip edges); content isn't clipped at the sides.
+
 ## Styling
 
 - **Box:** on `PixelBox`, set `BorderThickness`, `BorderColor`, `Fill`, `FillColor`, `Padding`,
@@ -135,4 +168,4 @@ box.gameObject.AddComponent<PixelDock>().Position = DockPosition.Bottom;
 - Opening a Bitbox prefab on its own in Prefab Mode shows it on a plain Canvas, so it looks small and
   unsnapped. Edit it in a scene, on a Pixel Canvas.
 - Samples import into `Assets/Samples/Bitbox UI/<version>/` from *Package Manager > Bitbox UI > Samples*:
-  Dialog Demo, Dialog Styles, Text Input and Speech Follow.
+  Dialog Demo, Dialog Styles, Text Input, Speech Follow and Scroll Box.

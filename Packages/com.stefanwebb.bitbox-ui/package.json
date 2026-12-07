@@ -51,6 +51,11 @@
       "displayName": "Speech Follow",
       "description": "LucasArts-style speech text that follows a walking pixel-art character (PixelFollow). Click or Enter for the next line; P cycles the follow modes.",
       "path": "Samples~/Speech Follow"
+    },
+    {
+      "displayName": "Scroll Box",
+      "description": "Three scroll text boxes: a quest journal with arrow buttons, a terminal log and a message box that stick to the bottom as lines arrive. Wheel or drag the scrollbars; click a box, then Up/Down, Page Up/Down, Home/End; Space posts a message.",
+      "path": "Samples~/Scroll Box"
     }
   ]
 }

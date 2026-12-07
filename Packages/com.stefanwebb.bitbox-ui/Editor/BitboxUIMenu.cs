@@ -61,6 +61,41 @@ namespace BitboxUI.Editor
         [MenuItem("GameObject/UI/Bitbox UI/RPG Text Box", false, 2022)]
         public static void CreateRpgTextBoxMenu(MenuCommand cmd) => CreateFromPrefab(cmd, RpgTextBoxPrefabGuid, "RPG Text Box");
 
+        const string ScrollTextSample =
+            "A scroll text box. Its text wraps to the box's width and scrolls when it's longer than the box: " +
+            "use the mouse wheel over it, drag the scrollbar's thumb or click its track.\n\n" +
+            "Set the text with PixelScrollText.Value, or add to it with Append and AppendLine. Turn on Stick To " +
+            "Bottom on the Scroll View to follow new lines as they arrive, like a log.";
+
+        /// <summary>
+        /// Add a scroll text box (<see cref="PixelScrollText"/>: a PixelBox with a scrolling, word-wrapped
+        /// PixelText and a scrollbar) to the selected box's Content or the canvas's SafeArea.
+        /// </summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Scroll Text Box", false, 2050)]
+        public static void CreateScrollTextBoxMenu(MenuCommand cmd)
+        {
+            var (pc, parent) = ResolveParent(cmd);
+            var st = PixelScrollText.Create(pc, 8, 8, 160, 5, ScrollTextSample, parent);
+            GameObjectUtility.EnsureUniqueNameForSibling(st.gameObject);
+            Undo.RegisterCreatedObjectUndo(st.gameObject, "Create Scroll Text Box");
+            Selection.activeGameObject = st.gameObject;
+        }
+
+        /// <summary>
+        /// Add an empty <see cref="PixelScrollView"/> (with a scrollbar) for your own content: it fills the
+        /// selected box's Content, or is 160×80 in the canvas's SafeArea.
+        /// </summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Scroll View", false, 2051)]
+        public static void CreateScrollViewMenu(MenuCommand cmd)
+        {
+            var (pc, parent) = ResolveParent(cmd);
+            var view = PixelScrollView.Create(parent);
+            if (parent == pc.SafeArea) PixelCanvas.SetRect((RectTransform)view.transform, 8, 8, 160, 80);
+            GameObjectUtility.EnsureUniqueNameForSibling(view.gameObject);
+            Undo.RegisterCreatedObjectUndo(view.gameObject, "Create Scroll View");
+            Selection.activeGameObject = view.gameObject;
+        }
+
         const string CursorsPrefabGuid = "a3243fd5f865245c88eb32b78a02343c";        // Prefabs/Pixel Cursors.prefab
 
         /// <summary>

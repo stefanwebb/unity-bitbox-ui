@@ -4,6 +4,15 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Scrolling: `PixelScrollView` (a vertical scroll container that moves its content by whole pixels,
+  with mouse wheel and trackpad, keyboard, Snap To Step and Stick To Bottom for logs), `PixelScrollbar`
+  (a pixel-drawn track, thumb and optional arrow buttons) and `PixelScrollText` (a scrollable,
+  word-wrapped text box with `Append` and `AppendLine`). New menu items *GameObject > UI > Bitbox UI >
+  Scroll Text Box* and *Scroll View*, a Scroll Box sample, and a Scrolling docs page.
+
 ## [1.0.3] - 2026-12-06
 
 ### Fixed
