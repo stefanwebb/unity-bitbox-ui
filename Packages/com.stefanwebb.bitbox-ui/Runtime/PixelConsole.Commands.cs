@@ -190,9 +190,18 @@ namespace BitboxUI
         /// <summary>Find [PixelCommand] methods in Bitbox UI and every assembly that references it.</summary>
         static void ScanAttributes()
         {
+#if UNITY_EDITOR
+            // The Editor indexes attributes already; this also avoids AppDomain.GetAssemblies(), which can
+            // return assemblies from before a domain reload.
+            foreach (MethodInfo m in UnityEditor.TypeCache.GetMethodsWithAttribute<PixelCommandAttribute>())
+                AddFromMethod(m);
+#else
             Assembly own = typeof(PixelConsole).Assembly;
             string ownName = own.GetName().Name;
-            foreach (Assembly asm in AppDomain.CurrentDomain.GetAssemblies())
+#pragma warning disable UAC0005 // no domain reloads in a player, so every loaded assembly is current
+            Assembly[] assemblies = AppDomain.CurrentDomain.GetAssemblies();
+#pragma warning restore UAC0005
+            foreach (Assembly asm in assemblies)
             {
                 if (asm.IsDynamic || (asm != own && !References(asm, ownName))) continue;
                 Type[] types;
@@ -206,16 +215,19 @@ namespace BitboxUI
                     MethodInfo[] methods;
                     try { methods = type.GetMethods(flags); }
                     catch (Exception) { continue; }
-                    foreach (MethodInfo m in methods)
-                    {
-                        var attr = m.GetCustomAttribute<PixelCommandAttribute>(false);
-                        if (attr == null) continue;
-                        var command = FromMethod(m, attr);
-                        if (command != null) s_commands[command.Name] = command;
-                    }
+                    foreach (MethodInfo m in methods) AddFromMethod(m);
                 }
             }
+#endif
             s_namesDirty = true;
+        }
+
+        static void AddFromMethod(MethodInfo m)
+        {
+            var attr = m.GetCustomAttribute<PixelCommandAttribute>(false);
+            if (attr == null) return;
+            var command = FromMethod(m, attr);
+            if (command != null) s_commands[command.Name] = command;
         }
 
         static bool References(Assembly asm, string name)
