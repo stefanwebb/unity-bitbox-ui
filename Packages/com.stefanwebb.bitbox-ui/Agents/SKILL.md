@@ -1,6 +1,6 @@
 ---
 name: bitbox-ui
-description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, scrolling text boxes and scroll views, speech that follows characters, text input, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
+description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, speech that follows characters, text input, buttons, rows and columns (layout), scrolling text boxes and scroll views, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
 ---
 
 # Bitbox UI
@@ -31,10 +31,14 @@ https://bitbox-ui.mintlify.site/
 | `PixelBoxAnimator` | Grow-in and shrink-out animation. |
 | `PixelDialog` | Modal message: `Open`, `Append`, `Close`. Closes on Enter or left-click. |
 | `PixelTypewriter` | Types the text out. Used automatically by a `PixelDialog` on the same object. |
+| `PixelStack` | Lays out its direct children in a Row or Column: `Spacing`, `Padding`, `Justify`, `Align` (Stretch sizes children), `FitWidth`/`FitHeight` (wrap the children), `SameWidth`/`SameHeight`. |
+| `PixelAnchor` | Keeps an element at an `HAlign`/`VAlign` position in its parent with px offsets (component form of `PixelLayout.Place`), never on half pixels. |
 | `PixelDock` | Snaps a box to the Top, Middle or Bottom of its parent, with `Margin` and `Width` (0 = full width). |
 | `PixelFollow` | Keeps a box above a world point, such as a speaker's head. Overrides `PixelDock` while it has a target. |
 | `PixelTextInput` + `TypeToOpen` | Single-line input box. `TypeToOpen` opens it when the player starts typing. |
 | `PixelCursors` + `PixelCursorHover` | Pixel-art mouse cursors at the canvas's pixel size (`Prefabs/Pixel Cursors.prefab`: Arrow, Text, Hand, Zoom). `PixelCursorHover` switches shape over an element; its default Rect Bounds detection works on a `PixelBox`. |
+| `PixelModal` | Shared modal state: `InputBlocked`, `InputBlockedFor(transform)`, pausing. |
+| `PixelButton` | Clickable button: a `PixelBox` + centred `PixelText` label. uGUI `Selectable` (mouse, arrow keys + Enter, gamepad via the EventSystem). Per-state colours, press offset, fits its size to the label, Hand cursor on hover. |
 | `PixelModal` | Shared modal state: `InputBlocked`, pausing, `IsInOpenModal(transform)`. |
 | `PixelScrollView` | Vertical scroll container: clipped `Viewport`, `Content` moved by whole pixels. Wheel, keys, Stick To Bottom. |
 | `PixelScrollbar` | The view's pixel-drawn scrollbar: track, thumb, optional arrow buttons. |
@@ -95,6 +99,69 @@ box.AddText("Hello!");            // PixelText filling the box's Content
 box.FitHeightToText(2);           // PixelAutoHeight, at least two lines
 box.gameObject.AddComponent<PixelDock>().Position = DockPosition.Bottom;
 ```
+
+## Buttons
+
+```csharp
+// Created in code (or GameObject > UI > Bitbox UI > Button). Sized to the label: 15 px tall by default.
+PixelButton play = PixelButton.Create(menuPanel, "Play", HAlign.Left, VAlign.Top, 8, 8, StartGame);
+play.Clicked += b => Debug.Log(b.Text);            // C# event; onClick is the UnityEvent
+play.Text = "Continue";                            // refits now
+play.interactable = false;                         // Disabled look and no input
+play.SetColors(fill: new Color32(140, 28, 36, 255), border: new Color32(232, 96, 96, 255),
+               labelColor: Color.white);           // derives all five state colour sets
+play.MinWidth = 60;                                // match a row of short buttons
+play.Place(HAlign.Center, VAlign.Top, 0, 40);      // move it, keeping the fitted size
+EventSystem.current.SetSelectedGameObject(play.gameObject);   // first selection for keyboard/gamepad
+```
+
+- Buttons **need an EventSystem** (with `InputSystemUIInputModule`). The Pixel Canvas and Button menu
+  items add one.
+- Set colours on the button (`NormalColors`, `HighlightedColors`, `PressedColors`, `SelectedColors`,
+  `DisabledColors` or `SetColors`), not on its `PixelBox`: the button overwrites the box's border and
+  fill colours and the label colour. Shape, border thickness, corners and shadow stay on the `PixelBox`.
+- `PressOffset` (default (0, 1)) moves the drawn box and label while pressed via `PixelBox.DrawOffset`;
+  the rect doesn't move, so layouts aren't disturbed. (0, 0) = colour-only press.
+- `FitWidth`/`FitHeight` drive the size (skipped on stretched axes). Turn `FitWidth` off for a fixed
+  width; the label is then centred.
+- While a dialog, text input or any `PixelModal` owner is open, buttons outside that owner's hierarchy
+  ignore input (and on the dismiss frame), so dismissing a dialog never clicks a button behind it.
+  Buttons under the owner passed to `PixelModal.Begin(owner, ...)` keep working (e.g. a pause menu).
+- Don't put buttons inside a `PixelDialog`: it closes on any left-click. Use them in menus, HUDs, panels.
+- `PixelBox` turns off Raycast Target; `PixelButton` turns it back on for its own box (its click area),
+  and turns it off on the label.
+
+## Rows and columns
+
+Layout is the hierarchy: a parent with `PixelStack` lines up its children; `PixelAnchor` on that parent
+places it on the screen. Three buttons centred on the screen:
+
+```text
+SafeArea
+└── Buttons   PixelAnchor (Center, Middle) + PixelStack (Row, Fit To Content, Spacing 4)
+    ├── Play  ├── Options  └── Quit        (PixelBoxes or buttons, each keeps its own size)
+```
+
+```csharp
+PixelStack row = PixelStack.Create(pixelCanvas.SafeArea, StackDirection.Row, HAlign.Center, VAlign.Middle, spacing: 4);
+pixelCanvas.CreateBox(0, 0, 48, 15, parent: row.GetComponent<RectTransform>());   // children: just parent them
+PixelStack inner = PixelStack.Create(column.GetComponent<RectTransform>(), StackDirection.Row);  // nested: no anchor
+row.Justify = StackJustify.SpaceBetween;  row.Align = StackAlign.Stretch;  row.SetPadding(4);
+row.Layout();                              // only if you need the new positions this frame
+```
+
+- Menu items: *GameObject > UI > Bitbox UI > Row / Column* (an empty centred, fitted stack).
+- Put the stack **on a PixelBox** to frame the children: they go inside its border, padding and title
+  bar, the box fits them, and its Content/Title objects are skipped. Menu panel = box + Column +
+  `Align = Stretch` (all buttons as wide as the widest). Toolbar = box + `PixelAnchor(Stretch, Bottom, 4, 4)`
+  + Row + `Justify = SpaceBetween` + `FitWidth = false`.
+- Skipped children: inactive, with a `PixelAnchor`, or `LayoutElement.ignoreLayout`. Don't give nested
+  stacks a PixelAnchor (it makes the parent skip them).
+- The stack drives children's anchors and position (and size on Stretch / Same axes): don't set them.
+  Don't stretch an axis a child sizes itself (e.g. `PixelAutoHeight` height in a Row with Stretch).
+- Justify only matters on an axis without Fit. Turning Fit off keeps the fitted size.
+- A stack with no children keeps its size, so adding one to an existing panel doesn't shrink it. Fit ignores a PixelBox's title width.
+- Don't use uGUI `HorizontalLayoutGroup`/`ContentSizeFitter` for pixel UI: fractional sizes.
 
 ## Scrolling
 
@@ -162,10 +229,10 @@ view.HasFocus = true;                      // Up/Down, PgUp/PgDn, Home/End scrol
 - While a dialog pauses the game (`Time.timeScale = 0`), use unscaled time
   (`WaitForSecondsRealtime`, `Time.unscaledDeltaTime`) in coroutines that must keep going.
 - `TypeToOpen` ignores typing while any dialog is open.
-- The EventSystem is only needed for `PixelCursorHover` in Pointer Events mode. Dialogs, text input and
-  the default Rect Bounds hover read the Input System directly.
+- The EventSystem is needed for `PixelButton` and for `PixelCursorHover` in Pointer Events mode. Dialogs,
+  text input and the default Rect Bounds hover read the Input System directly.
 - Add cursors with *GameObject > UI > Bitbox UI > Pixel Cursors*: one `PixelCursors` per scene.
 - Opening a Bitbox prefab on its own in Prefab Mode shows it on a plain Canvas, so it looks small and
   unsnapped. Edit it in a scene, on a Pixel Canvas.
 - Samples import into `Assets/Samples/Bitbox UI/<version>/` from *Package Manager > Bitbox UI > Samples*:
-  Dialog Demo, Dialog Styles, Text Input, Speech Follow and Scroll Box.
+  Dialog Demo, Dialog Styles, Text Input, Speech Follow, Buttons, Layout and Scroll Box.

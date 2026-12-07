@@ -7,6 +7,21 @@ All notable changes to this package are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- PixelButton: a clickable button drawn as a PixelBox with a centred PixelText label. It's a uGUI
+  Selectable, so it works with the mouse, arrow keys and Enter, and gamepads through the EventSystem.
+  Normal, Highlighted, Pressed, Selected and Disabled each have border, fill and label colours
+  (`SetColors` derives them all from one look); pressed buttons move down a pixel onto their shadow
+  (Press Offset). Fits its width and height to the label on whole pixels, shows the Hand cursor on
+  hover, and ignores input while a dialog or other modal UI it isn't part of is open. Fires `onClick`
+  and `Clicked`. *GameObject > UI > Bitbox UI > Button*, `PixelButton.Create`, and a Buttons sample.
+- `PixelBox.DrawOffset` shifts what's drawn without moving the rect (the shadow stays put), and
+  `PixelModal.InputBlockedFor(transform)` tells UI whether it's blocked by modal UI it isn't inside.
+- Rows and columns: `PixelStack` lines up its children side by side or one above the other on whole
+  pixels, with spacing, padding, justify (Start, Center, End, Space Between), align (Start, Center,
+  End, Stretch), Fit To Content and Same Width / Same Height. It re-lays out when children change, in
+  the Editor too, frames its children when it's on a `PixelBox`, and nests. `PixelAnchor` keeps an
+  element at an aligned position in its parent (e.g. centred on the screen) without half pixels.
+  *GameObject > UI > Bitbox UI > Row / Column* menu items and a Layout sample.
 - Scrolling: `PixelScrollView` (a vertical scroll container that moves its content by whole pixels,
   with mouse wheel and trackpad, keyboard, Snap To Step and Stick To Bottom for logs), `PixelScrollbar`
   (a pixel-drawn track, thumb and optional arrow buttons) and `PixelScrollText` (a scrollable,

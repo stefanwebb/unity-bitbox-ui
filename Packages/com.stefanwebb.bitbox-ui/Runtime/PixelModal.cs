@@ -24,6 +24,26 @@ namespace BitboxUI
         /// this frame's click/key (so that input doesn't also act on the game).</summary>
         public static bool InputBlocked => AnyOpen || DismissFrame == Time.frameCount;
 
+        /// <summary>
+        /// Like <see cref="InputBlocked"/>, but for UI at <paramref name="target"/>: false when no modal is
+        /// open, or when <paramref name="target"/> is inside an open modal's own hierarchy (the owner
+        /// passed to <see cref="Begin"/> is a Component or GameObject that <paramref name="target"/> is
+        /// under), so widgets in the modal UI the player is looking at keep working. Always true on the
+        /// frame a modal was dismissed.
+        /// </summary>
+        public static bool InputBlockedFor(Transform target)
+        {
+            if (DismissFrame == Time.frameCount) return true;
+            if (Open.Count == 0) return false;
+            if (!target) return true;
+            foreach (object owner in Open)
+            {
+                Transform t = owner is Component c && c ? c.transform : owner is GameObject g && g ? g.transform : null;
+                if (t && target.IsChildOf(t)) return false;
+            }
+            return true;
+        }
+
         /// <summary>Register <paramref name="owner"/> as open; with <paramref name="suspend"/>, pause the game.</summary>
         public static void Begin(object owner, bool suspend)
         {
