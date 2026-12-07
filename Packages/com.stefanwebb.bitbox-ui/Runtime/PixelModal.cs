@@ -17,6 +17,9 @@ namespace BitboxUI
         /// <summary>True while any modal UI is open.</summary>
         public static bool AnyOpen => Open.Count > 0;
 
+        /// <summary>How many modal UIs are open.</summary>
+        public static int OpenCount => Open.Count;
+
         /// <summary>Frame on which a modal last consumed a dismiss click/key.</summary>
         public static int DismissFrame { get; private set; } = -1;
 

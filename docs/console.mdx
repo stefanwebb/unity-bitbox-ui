@@ -1,0 +1,200 @@
+---
+title: "Console"
+description: "An in-game developer console for game and debug commands, with history and Tab completion."
+---
+
+**PixelConsole** is a classic game console: press the key left of 1 and a box unrolls from the top of
+the screen with a prompt. Type a command such as `spawn 5` or `timescale 0.5`, press Enter, and the
+result appears above. It's for your game's own commands and cheats, not a shell.
+
+Like all Bitbox UI, the console must sit inside a [Pixel Canvas](/pixel-canvas).
+
+## Adding a console
+
+Choose *GameObject > UI > Bitbox UI > Console*, or create one from code:
+
+```csharp
+PixelConsole console = PixelConsole.Create(pixelCanvas);   // 8 lines of output, docked to the top
+```
+
+The console is a `PixelBox` with a `PixelDock` (top, full width), a `PixelBoxAnimator` (it unrolls
+downward) and the `PixelConsole` component. Its output is a [scroll text box](/scrolling) that sticks to
+the bottom, and below it are a thin separator and the input line. `Create(pixelCanvas, lines)` sets
+how many lines of output show; `console.SetVisibleLines(n)` changes it later.
+
+In Play mode the console starts closed. Keep its GameObject active: while closed it's invisible but
+still listening for its key.
+
+## Adding commands
+
+Commands live in one global list, so you can register them before any console exists, from any
+script. Register a handler that gets the words after the command name and returns text to print (or
+`null`):
+
+```csharp
+void OnEnable()
+{
+    PixelConsole.Register("heal", "Restore health: heal [amount]", args =>
+    {
+        int amount = args.Length > 0 ? int.Parse(args[0]) : 100;
+        player.Heal(amount);
+        return $"Healed {amount}.";
+    });
+    PixelConsole.Register("god", "Toggle invincibility", args => player.God = !player.God);
+}
+
+void OnDisable()
+{
+    PixelConsole.Unregister("heal");
+    PixelConsole.Unregister("god");
+}
+```
+
+Commands that use an object should be removed when it goes, as above. Names are matched ignoring
+case and can't contain spaces.
+
+### The attribute form
+
+Mark a static method with `[PixelCommand]` and it's found automatically, the first time the console
+needs its command list. The typed words are converted to the parameters' types:
+
+```csharp
+[PixelCommand("give", "Add an item: give <item> [count]")]
+static string Give(string item, int count = 1)
+{
+    Inventory.Add(item, count);
+    return $"Gave {count} {item}.";
+}
+
+[PixelCommand("weather", "Change the weather")]
+static void SetWeather(Weather weather) => WeatherSystem.Set(weather);   // an enum: weather rain
+```
+
+| Parameter type | Typed as |
+|---|---|
+| `string` | One word, or several in double quotes: `say "hello there"` |
+| `int`, `long`, `float`, `double` | `3`, `-2`, `0.5` (always with a dot) |
+| `bool` | `true`/`false`, `on`/`off`, `yes`/`no`, `1`/`0` |
+| An enum | Its name, in any case |
+| A last `string[]` | All the remaining words |
+
+Parameters with default values are optional. A missing or wrong argument prints the usage instead of
+running the command, such as `count: 'lots' isn't a whole number. Usage: give <item> [count]`. A
+return value is printed.
+
+### Errors
+
+To report a problem from any handler, throw a `PixelCommandException`: its message is printed in the
+error colour. Other exceptions are caught too, printed with their type, and logged with their stack
+trace to Unity's Console. An unknown command suggests the closest name.
+
+```csharp
+if (count < 1) throw new PixelCommandException("count must be 1 or more.");
+```
+
+### Built-in commands
+
+| Command | What it does |
+|---|---|
+| `help` | Lists every command with its help line. `help give` shows one command's usage. |
+| `clear` | Clears the output. |
+| `echo <text>` | Prints the text. |
+
+Register a command with the same name to replace a built-in.
+
+## Printing
+
+```csharp
+console.Print("Spawned 5 slimes.");
+console.PrintWarning("Low memory.");
+console.PrintError("No such item.");
+console.Print("Level up!", Color.green);
+console.PrintRich("<color=#ffcc00>Gold</color> " + PixelConsole.Escape(playerName));
+console.Clear();
+
+PixelConsole.Current?.Print("Hello");   // the console running this command, or the last one opened
+console.Execute("spawn 3");              // run a line as if it were typed
+```
+
+`Print` and its colour variants show text literally, so a player name containing `<b>` doesn't turn
+bold. Use `PrintRich` for your own TextMeshPro tags, and `PixelConsole.Escape` for any untrusted part.
+Each command the player enters is echoed with the prompt in the echo colour.
+
+Turn on **Mirror Unity Log** to print Unity's log messages in the console too: `Debug.Log` in the
+text colour, warnings in the warning colour, and errors and exceptions in the error colour.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| **`** (left of 1) | Open or close the console. Its character isn't typed. |
+| **Enter** | Run the line. |
+| **Esc** | Close the console. The line you were typing is kept. |
+| **Left / Right**, **Home / End** | Move the caret. With Ctrl or Alt, Left/Right move by word. |
+| **Backspace / Delete** | Delete a character (held: repeats). With Ctrl or Alt, a word. |
+| **Up / Down** | Step through the commands you've entered. |
+| **Tab** | Complete the command name. With several matches it lists them and completes what they share; press again to cycle (Shift+Tab goes back). |
+| **Page Up / Page Down**, **Shift+Up / Down**, mouse wheel | Scroll the output. |
+| **Ctrl+Home / Ctrl+End** | Jump to the top or bottom of the output. |
+| **Ctrl+L** | Clear the output. |
+| **Ctrl+V** | Paste the first line of the clipboard. |
+| **Ctrl+U** | Delete from the start of the line to the caret. |
+
+On macOS, Cmd works in place of Ctrl for the shortcuts, Option+Left/Right and Option+Backspace work by
+word, and Cmd+Left/Right jump to the start or end of the line.
+
+Long lines scroll sideways to keep the caret in view. From code, use `Open()`, `Close()`,
+`Toggle()` and `IsOpen`, and read or set the line with `InputLine`.
+
+## Settings
+
+| PixelConsole setting | Default | What it does |
+|---|---|---|
+| **Toggle Key** | Backquote | Input System key that opens and closes the console. Keys are physical positions, so Backquote is the key left of 1 on any layout. **None** opens it from code only. |
+| **Suspend Game** | Off | Pause the game while open. Off keeps the game running so you can watch commands take effect. Either way, gameplay input checking `PixelModal.InputBlocked` is blocked while it's open. |
+| **Start Open** | Off | Open when play starts. |
+| **Prompt** | `> ` | Shown before the input and each echoed command. |
+| **Caret / Caret Blink** | `_` / 0.5 | The caret character and its blink time in seconds. |
+| **Max Length** | 256 | Longest line the player can type. |
+| **History Size** | 50 | Commands remembered for Up/Down. |
+| **Welcome** | Type help… | Printed when play starts. |
+| **Max Lines** | 200 | Oldest lines are dropped past this many. |
+| **Mirror Unity Log** | Off | Print Unity's log messages here too. |
+| **Echo / Warning / Error / Hint Color** | | Colours for echoed commands, warnings, errors, and help headings and Tab lists. Plain output uses the output text's own colour (`console.TextColor`). |
+| **Separator Thickness / Spacing** | 1 / 2 | The line between output and input, and the gap around it, in simulated pixels. |
+
+The events `onOpen`, `onClose` and `onCommand` (with each line entered) let you react in the
+Inspector or from code.
+
+## Styling
+
+Style the box like any `PixelBox` through `console.Box`: border, fill (alpha works, so the game shows
+through), padding, corners and title bar. The output is a `PixelScrollText`, so its text and
+scrollbar are styled as on the [Scrolling](/scrolling) page:
+
+```csharp
+console.Box.FillColor = new Color(0f, 0.05f, 0f, 0.9f);
+console.Box.BorderColor = new Color32(90, 230, 120, 255);
+console.TextColor = new Color32(90, 230, 120, 255);           // output and input line
+console.Separator.FillColor = new Color32(90, 230, 120, 255);
+console.Output.Text.FontOverride = codeFont;                  // and console.InputText / CaretText
+console.Output.View.Scrollbar.ThumbColor = Color.white;
+console.GetComponent<PixelDock>().Margin = 4;                 // float it off the edge
+```
+
+To dock it to the bottom instead, set the `PixelDock`'s **Position** to Bottom; the animator then
+grows it upward.
+
+## Notes
+
+- While the console is open, other Bitbox UI that respects `PixelModal` ignores the keyboard, and
+  `TypeToOpen` doesn't open its input box. The console doesn't open while a dialog or text input is
+  open.
+- A dialog or text input opened by a command shows over the console and gets the keyboard; the console
+  ignores keys until it closes.
+- The output keeps at most **Max Lines** lines and about 12,000 characters, the oldest dropped first.
+  If the player has scrolled up to read, dropping lines doesn't move what they're reading.
+- `[PixelCommand]` methods are found by reflection once, in Bitbox UI and every assembly that
+  references it. They must be static; for instance methods, call `PixelConsole.Register` in `OnEnable`.
+- The **Console** sample has slimes to command: `spawn`, `color`, `speed`, `timescale`, `pause`,
+  `kill all`, `title` and more. Import it from *Package Manager > Bitbox UI > Samples*.

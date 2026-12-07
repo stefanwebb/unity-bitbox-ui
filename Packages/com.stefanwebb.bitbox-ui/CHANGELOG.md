@@ -12,6 +12,13 @@ All notable changes to this package are documented here. The format follows
   (a pixel-drawn track, thumb and optional arrow buttons) and `PixelScrollText` (a scrollable,
   word-wrapped text box with `Append` and `AppendLine`). New menu items *GameObject > UI > Bitbox UI >
   Scroll Text Box* and *Scroll View*, a Scroll Box sample, and a Scrolling docs page.
+- Console: `PixelConsole`, an in-game developer console docked to the top of the screen. Backquote
+  opens it; Enter runs a command, with Up/Down history, Tab completion, line editing and scrolling
+  output. Commands are registered globally with `PixelConsole.Register` or `[PixelCommand]` on static
+  methods (arguments converted to int, float, bool, enum and string parameters, with usage errors), plus
+  built-in `help`, `clear` and `echo`. Coloured `Print`, `PrintWarning` and `PrintError`, and an option to
+  mirror Unity's log. New menu item *GameObject > UI > Bitbox UI > Console*, a Console sample and a
+  Console docs page. `PixelBoxAnimator.DeactivateWhenHidden` and `PixelModal.OpenCount` are now public.
 
 ## [1.0.3] - 2026-12-06
 

@@ -51,6 +51,13 @@ namespace BitboxUI
         public float AppearDuration { get => appearDuration; set => appearDuration = Mathf.Max(0f, value); }
         public float DisappearDuration { get => disappearDuration; set => disappearDuration = Mathf.Max(0f, value); }
 
+        /// <summary>
+        /// Deactivate the GameObject when the disappear animation finishes (on by default). Turn it off for a
+        /// box whose own scripts must keep running while hidden, such as a <see cref="PixelConsole"/> listening
+        /// for its key.
+        /// </summary>
+        public bool DeactivateWhenHidden { get => deactivateWhenHidden; set => deactivateWhenHidden = value; }
+
         void OnEnable()
         {
             if (!Application.isPlaying) return;

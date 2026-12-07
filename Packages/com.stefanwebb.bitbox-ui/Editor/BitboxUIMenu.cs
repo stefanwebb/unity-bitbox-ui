@@ -96,6 +96,20 @@ namespace BitboxUI.Editor
             Selection.activeGameObject = view.gameObject;
         }
 
+        /// <summary>
+        /// Add a <see cref="PixelConsole"/>: a developer console docked to the top of the Pixel Canvas's Display
+        /// (the whole screen), full width, 8 lines of output. It starts closed in Play mode; Backquote opens it.
+        /// </summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Console", false, 2080)]
+        public static void CreateConsoleMenu(MenuCommand cmd)
+        {
+            var (pc, _) = ResolveParent(cmd);
+            var console = PixelConsole.Create(pc);
+            GameObjectUtility.EnsureUniqueNameForSibling(console.gameObject);
+            Undo.RegisterCreatedObjectUndo(console.gameObject, "Create Console");
+            Selection.activeGameObject = console.gameObject;
+        }
+
         const string CursorsPrefabGuid = "a3243fd5f865245c88eb32b78a02343c";        // Prefabs/Pixel Cursors.prefab
 
         /// <summary>

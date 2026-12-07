@@ -1,0 +1,17 @@
+{
+    "name": "BitboxUI.Samples.Console",
+    "rootNamespace": "BitboxUI.Samples",
+    "references": [
+        "BitboxUI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
