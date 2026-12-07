@@ -172,7 +172,7 @@ namespace BitboxUI.Samples
                     eventLog.SetLevelShown(level, !eventLog.IsLevelShown(level));
                     _statusDirty = true;
                 }
-                else eventLog.Log($"You pressed {i + 1}: a {level} entry (#{++_manual})", level);
+                else eventLog.Log($"You pressed {i + 1}: {(level == LogLevel.Info || level == LogLevel.Event || level == LogLevel.Error ? "an" : "a")} {level} entry (#{++_manual})", level);
             }
 
             if (kb.tKey.wasPressedThisFrame)
