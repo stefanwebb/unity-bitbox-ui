@@ -75,9 +75,9 @@ is one simulated pixel, scaled up by a whole number so pixels stay crisp.
   menus) shows up as added objects on the canvas instance; *Apply All* would copy one scene's UI
   into your canvas variant, and so into every scene. Apply only the canvas settings you mean to share.
 - **EventSystem:** Unity's dispatcher for pointer and keyboard events on UI. A scene needs exactly
-  one, so it isn't part of the canvas prefab. In Bitbox UI only `PixelButton` and `PixelCursorHover` in Pointer Events mode need it (dialogs
+  one, so it isn't part of the canvas prefab. In Bitbox UI only `PixelButton`, `PixelDropdown` and `PixelCursorHover` in Pointer Events mode need it (dialogs
   and text input read the Input System directly). The Pixel Canvas menu item adds one when missing;
-  if you drag the prefab in yourself and use buttons or hover cursors, add one with *GameObject > UI > Event System*.
+  if you drag the prefab in yourself and use buttons, dropdowns or hover cursors, add one with *GameObject > UI > Event System*.
 
 ## Prefabs
 

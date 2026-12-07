@@ -325,8 +325,9 @@ dd.Open(); dd.Close(); bool open = dd.IsOpen;
 - While a dialog pauses the game (`Time.timeScale = 0`), use unscaled time
   (`WaitForSecondsRealtime`, `Time.unscaledDeltaTime`) in coroutines that must keep going.
 - `TypeToOpen` ignores typing while any dialog is open.
-- The EventSystem is needed for `PixelButton` and for `PixelCursorHover` in Pointer Events mode. Dialogs,
-  text input and the default Rect Bounds hover read the Input System directly.
+- The EventSystem is needed for `PixelButton`, `PixelDropdown` and for `PixelCursorHover` in Pointer Events mode. Dialogs,
+  text input, scroll views, the log box, the console and the default Rect Bounds hover read the Input
+  System directly.
 - Add cursors with *GameObject > UI > Bitbox UI > Pixel Cursors*: one `PixelCursors` per scene.
 - Opening a Bitbox prefab on its own in Prefab Mode shows it on a plain Canvas, so it looks small and
   unsnapped. Edit it in a scene, on a Pixel Canvas.

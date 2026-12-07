@@ -6,7 +6,7 @@
   <a href="https://bitbox-ui.mintlify.site/quickstart"><img src="https://img.shields.io/badge/Quickstart-29365F?style=for-the-badge" alt="Quickstart" height="36"></a>
 </p>
 
-Crisp pixel-art dialogs, fonts and cursors for Unity.
+Crisp pixel-art dialogs, buttons, dropdowns, scrolling text, logs, consoles, fonts and cursors for Unity.
 
 Drop in a ready-made dialog, call `Open("Hello!")`, and get a box that snaps to the screen edge, grows
 in, pauses the game and closes on Enter or a click. Every edge and glyph lands on a whole pixel at any
@@ -29,7 +29,8 @@ git clone https://github.com/stefanwebb/unity-bitbox-ui
 ```
 
 Open the folder in Unity 6, open `Assets/Samples/Bitbox UI/1.0.0/Dialog Demo/Dialog Demo.unity` and
-press Play. The other samples are next to it: Dialog Styles, Text Input, Speech Follow, Layout, Scroll Box and Dropdown.
+press Play. The other samples are next to it: Dialog Styles, Text Input, Speech Follow, Buttons, Dropdown,
+Scroll Box, Log Box, Console and Layout.
 
 ## Use it
 
@@ -49,9 +50,11 @@ dialog.Open("The bridge is out. You'll have to find another way across.");
 
 The [documentation](https://bitbox-ui.mintlify.site/) has the rest: the
 [quickstart](https://bitbox-ui.mintlify.site/quickstart), [dialogs](https://bitbox-ui.mintlify.site/dialogs)
-(typewriter and streamed text, docking, following a character, styling and text input), the
-[layout](https://bitbox-ui.mintlify.site/layout) (rows, columns and centring),
-[scrolling](https://bitbox-ui.mintlify.site/scrolling), the
+(typewriter and streamed text, docking, following a character, styling and text input),
+[buttons](https://bitbox-ui.mintlify.site/buttons), [dropdowns](https://bitbox-ui.mintlify.site/dropdown),
+[scrolling](https://bitbox-ui.mintlify.site/scrolling), the [log box](https://bitbox-ui.mintlify.site/log-box),
+the [console](https://bitbox-ui.mintlify.site/console), [layout](https://bitbox-ui.mintlify.site/layout)
+(rows, columns and centring), the
 [Pixel Canvas](https://bitbox-ui.mintlify.site/pixel-canvas), [fonts](https://bitbox-ui.mintlify.site/fonts),
 [cursors](https://bitbox-ui.mintlify.site/cursors) and the
 [Claude Code skill](https://bitbox-ui.mintlify.site/quickstart#using-claude-code).
