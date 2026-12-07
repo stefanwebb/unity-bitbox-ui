@@ -34,6 +34,8 @@ boxes and pixel cursors.
 - *GameObject > UI > Bitbox UI > Button* adds a `PixelButton`: a clickable box with a centred label that
   sizes itself to the text, with hover, pressed, selected and disabled looks, keyboard and gamepad
   navigation, and `onClick` / `Clicked`. From code: `PixelButton.Create(parent, "Play", onClick)`.
+- *GameObject > UI > Bitbox UI > Scroll Text Box* adds a scrollable text box with a pixel scrollbar;
+  *Scroll View* adds an empty scroll view for your own content.
 - *GameObject > UI > Bitbox UI > Pixel Cursors* adds the pixel cursors (Arrow by default). Add
   **PixelCursorHover** to a UI element to change the cursor while the pointer is over it, e.g. Text on
   an input box. It checks the element's rect by default, so it works on a `PixelBox` with no EventSystem.

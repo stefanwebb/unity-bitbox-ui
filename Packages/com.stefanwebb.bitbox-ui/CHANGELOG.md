@@ -22,6 +22,11 @@ All notable changes to this package are documented here. The format follows
   the Editor too, frames its children when it's on a `PixelBox`, and nests. `PixelAnchor` keeps an
   element at an aligned position in its parent (e.g. centred on the screen) without half pixels.
   *GameObject > UI > Bitbox UI > Row / Column* menu items and a Layout sample.
+- Scrolling: `PixelScrollView` (a vertical scroll container that moves its content by whole pixels,
+  with mouse wheel and trackpad, keyboard, Snap To Step and Stick To Bottom for logs), `PixelScrollbar`
+  (a pixel-drawn track, thumb and optional arrow buttons) and `PixelScrollText` (a scrollable,
+  word-wrapped text box with `Append` and `AppendLine`). New menu items *GameObject > UI > Bitbox UI >
+  Scroll Text Box* and *Scroll View*, a Scroll Box sample, and a Scrolling docs page.
 
 ## [1.0.3] - 2026-12-06
 

@@ -61,6 +61,11 @@
       "displayName": "Layout",
       "description": "Rows and columns with PixelStack and PixelAnchor: three buttons centred on the screen, a menu column, a toolbar with Space Between and a column of rows. Keys 1-6 change the middle stack live: direction, justify, align, add, remove and fit to content.",
       "path": "Samples~/Layout"
+    },
+    {
+      "displayName": "Scroll Box",
+      "description": "Three scroll text boxes: a quest journal with arrow buttons, a terminal log and a message box that stick to the bottom as lines arrive. Wheel or drag the scrollbars; click a box, then Up/Down, Page Up/Down, Home/End; Space posts a message.",
+      "path": "Samples~/Scroll Box"
     }
   ]
 }

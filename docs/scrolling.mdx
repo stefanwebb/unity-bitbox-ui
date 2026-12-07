@@ -1,0 +1,145 @@
+---
+title: "Scrolling"
+description: "Scroll text and other content on whole pixels, with a pixel-art scrollbar."
+---
+
+Three pieces work together:
+
+| Component | Role |
+|---|---|
+| **PixelScrollView** | A vertical scroll container. A clipped **Viewport** shows part of a taller **Content**. |
+| **PixelScrollbar** | The scrollbar on the view's right edge: track, thumb and optional arrow buttons. |
+| **PixelScrollText** | A ready-made scrollable text box: a `PixelBox` holding a scroll view with one word-wrapped text. |
+
+Everything scrolls by whole simulated pixels, so text and boxes stay crisp while they move. Like all
+Bitbox UI, scroll views must sit inside a [Pixel Canvas](/pixel-canvas).
+
+## Scroll text box
+
+Choose *GameObject > UI > Bitbox UI > Scroll Text Box*, or build one from code:
+
+```csharp
+PixelScrollText log = PixelScrollText.Create(pixelCanvas, 8, 8, 200, 6, "Welcome back.");
+log.AppendLine("You found a rusty key.");   // add a line
+log.Append(" It hums.");                    // add to the last line
+log.Value = "A new page.";                  // replace the text
+```
+
+`Create` takes the top-left corner, the width and the number of visible lines, all in simulated
+pixels. To turn a box you've already styled into one, use `PixelScrollText.AddTo(box, text)`. The box
+keeps its size, and `SetVisibleLines(n)` makes it exactly *n* lines tall.
+
+The box doesn't grow with its text: the text wraps to the box's width and scrolls when it's longer.
+Style the box through `Box`, the text through `Text` (a `PixelText`) and the scrolling through `View`
+and `View.Scrollbar`.
+
+| PixelScrollText setting | Default | What it does |
+|---|---|---|
+| **Scrollbar In Padding** | On | Put the scrollbar in the box's padding, against the border. Turn it off for boxes with a large **Corner Radius**, so the bar stays clear of the curve. |
+
+## Scrolling
+
+The player scrolls with:
+
+- the **mouse wheel** or trackpad while the pointer is over the view,
+- the **scrollbar**: drag the thumb, click the track to move a page, click an arrow to move a line.
+  Holding the button down repeats.
+- the **keyboard** while the view has focus: Up/Down, Page Up/Page Down, Home/End. Turn on
+  **Has Focus**, or **Focus On Click** to give the focus to whichever view was clicked last.
+
+From code:
+
+```csharp
+PixelScrollView view = log.View;
+view.ScrollToBottom();
+view.ScrollBy(12);                 // pixels; positive scrolls down
+view.ScrollBySteps(-1);            // one line up
+view.ScrollIntoView(itemRect);     // the least scrolling that shows a child
+int offset = view.ScrollOffset;    // 0 at the top, up to view.MaxScroll
+view.onScroll.AddListener(px => Debug.Log(px));
+```
+
+| PixelScrollView setting | Default | What it does |
+|---|---|---|
+| **Scroll Step** | 0 | Pixels per wheel notch, arrow button or arrow key. 0 is one line of the text in the view (12 with m5x7). |
+| **Wheel Steps** | 1 | Steps per mouse-wheel notch. |
+| **Snap To Step** | Off | Only stop on whole steps, so lines are never cut in half at the top. The bottom of the content is always reachable. |
+| **Stick To Bottom** | Off | Follow the end of the content as it grows, like a log. See below. |
+| **Scrollbar Mode** | Auto Hide | When the scrollbar shows. See below. |
+| **Scrollbar Gap** | 2 | Pixels between the content and the scrollbar. |
+| **Mouse Wheel** | On | Scroll with the wheel while the pointer is over the view. |
+| **Has Focus / Focus On Click** | Off / Off | Whether the keys scroll this view, and whether a click gives it the focus. |
+| **Ignore Input While Modal** | On | Ignore the player while a dialog or text input is open, unless the view is inside it. |
+
+### Stick To Bottom
+
+With **Stick To Bottom**, the view stays at the end as text or children are added, so the newest
+line is always in view. If the player scrolls up to read, it stays where they left it. Once they
+scroll back to the bottom it follows again. `view.IsStuckToBottom` tells you which it's doing.
+
+If you remove old lines from the top of a long log, the text under the player would shift up. Keep
+their place by scrolling up by the height you removed:
+
+```csharp
+bool following = view.IsStuckToBottom;
+int offset = view.ScrollOffset, height = view.ContentHeight;
+log.Value = log.Value.Substring(log.Value.IndexOf('\n') + 1);   // drop the first line
+if (!following) view.ScrollTo(offset - (height - view.ContentHeight));
+```
+
+## Scrollbar
+
+| Scrollbar Mode | What it does |
+|---|---|
+| **Auto Hide** | Shown when the content is taller than the view. Its space is always kept free, so text never re-wraps when the bar appears. |
+| **Auto Hide And Expand** | Shown when needed, and the content uses its space while it's hidden. The text re-wraps once when the bar appears or goes. |
+| **Always** | Always shown. The thumb fills the track when everything fits. |
+| **Never** | No scrollbar. The wheel, keys and code still scroll. |
+
+The scrollbar is drawn with solid colours on whole pixels, so it needs no art. The thumb's length
+only changes when the content or the view changes size, so it doesn't flicker while scrolling. The
+Hand cursor shows over it if the scene has [Pixel Cursors](/cursors).
+
+| PixelScrollbar setting | Default | What it does |
+|---|---|---|
+| **Width** | 5 | Width in simulated pixels. |
+| **Min Thumb Length** | 6 | Shortest the thumb gets, however long the content. |
+| **Thumb Inset** | 1 | Gap between the thumb and the sides of the track. |
+| **Arrow Buttons** | Off | Square buttons with arrows at both ends that scroll a line. |
+| **Track / Thumb / Hover / Button / Arrow Color** | | The colours. Hover is used for the thumb while hovered or dragged and for an arrow while held. Alpha works. |
+| **Hand Cursor** | On | Show the Hand cursor over the bar. |
+
+## Your own content
+
+Choose *GameObject > UI > Bitbox UI > Scroll View* for an empty scroll view, or create one in code,
+and put your children under its `Content`:
+
+```csharp
+PixelScrollView view = PixelScrollView.Create(box.Content);   // fills the box, with a scrollbar
+PixelText line = pixelCanvas.CreateText("Item 1", 0, 0, 0, 12, parent: view.Content);
+```
+
+The content is as tall as its lowest child reaches, so anchor children to the top of `Content` and
+give them a height. Don't stretch them to its full height. Changes are picked up every frame; call
+`view.ContentChanged()` after adding children if you need `MaxScroll` or Stick To Bottom up to date
+straight away, such as before `ScrollIntoView`. To set the height yourself, set `view.ContentHeight`,
+which switches **Content Sizing** to **Manual**.
+
+If a child's height depends on its width, such as wrapped text, re-measure it in the
+`view.ViewportResized` event, which fires when the view's width changes.
+
+<Note>
+  The view clips its content above and below only. TextMeshPro fades text within two screen pixels of a
+  clip edge, so clipping the sides would eat the first column of left-aligned text. As a result, a line
+  that's half scrolled out is faded very slightly at the edge; **Snap To Step** avoids half lines.
+</Note>
+
+## Notes
+
+- Input is read from the Input System directly, with no EventSystem. When views overlap or are nested,
+  the wheel goes to the innermost (or front-most) one that can scroll. UI in front of a view that isn't
+  a scroll view doesn't block it.
+- A `PixelDialog` closes on any click, including a click on a scrollbar inside it.
+- Scroll views lay out in the Editor too, so you see the scrollbar and clipped text while you edit.
+- The **Scroll Box** sample has a quest journal, a terminal log that sticks to the bottom and a message
+  box. Import it from *Package Manager > Bitbox UI > Samples*.
