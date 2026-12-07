@@ -147,6 +147,21 @@ namespace BitboxUI.Editor
             Selection.activeGameObject = console.gameObject;
         }
 
+        /// <summary>
+        /// Add a <see cref="PixelDropdown"/> with three sample options to the selected box's Content, or at the
+        /// top left of the canvas's SafeArea. Its width fits the longest option.
+        /// </summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Dropdown", false, 2090)]
+        public static void CreateDropdownMenu(MenuCommand cmd)
+        {
+            var (pc, parent) = ResolveParent(cmd);
+            var dd = PixelDropdown.Create(parent, new[] { "Option A", "Option B", "Option C" });
+            dd.Place(BitboxUI.HAlign.Left, BitboxUI.VAlign.Top, parent == pc.SafeArea ? 8 : 0, parent == pc.SafeArea ? 8 : 0);
+            GameObjectUtility.EnsureUniqueNameForSibling(dd.gameObject);
+            Undo.RegisterCreatedObjectUndo(dd.gameObject, "Create Dropdown");
+            Selection.activeGameObject = dd.gameObject;
+        }
+
         const string CursorsPrefabGuid = "a3243fd5f865245c88eb32b78a02343c";        // Prefabs/Pixel Cursors.prefab
 
         /// <summary>

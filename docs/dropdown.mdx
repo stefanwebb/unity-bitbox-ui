@@ -1,0 +1,141 @@
+---
+title: "Dropdown"
+description: "Let the player pick one option from a list that drops down from a pixel box."
+---
+
+A **PixelDropdown** is a box showing the current choice and a small arrow. Clicking it opens a list of
+options below it, or above it when there isn't room below on the screen. Long lists scroll. Like all
+Bitbox UI, dropdowns must sit inside a [Pixel Canvas](/pixel-canvas).
+
+## Adding one
+
+Choose *GameObject > UI > Bitbox UI > Dropdown*, or create one from code:
+
+```csharp
+PixelDropdown difficulty = PixelDropdown.Create(panel.Content, new[] { "Easy", "Normal", "Hard" }, value: 1);
+difficulty.Place(HAlign.Left, VAlign.Top, 72, 8);   // top-left corner, in simulated pixels
+difficulty.onValueChanged.AddListener(i => Debug.Log(difficulty.SelectedText));
+```
+
+`Create` takes the parent (a box's `Content`, or the canvas's SafeArea when null), the options, the
+selected index and a width. Width 0 fits the box to its longest option.
+
+The arrow and the check mark are drawn as pixels by a small `PixelIcon` component, so they don't
+depend on the font having ▼ or ✓.
+
+<Note>
+  Clicking the box needs an EventSystem in the scene. *GameObject > UI > Bitbox UI > Pixel Canvas* adds
+  one.
+</Note>
+
+## Options and value
+
+```csharp
+dropdown.SetOptions(new[] { "Small", "Medium", "Large" });
+dropdown.AddOption("Huge");
+dropdown.ClearOptions();                 // the selection becomes -1
+
+dropdown.Value = 2;                      // select by index; fires onValueChanged if it changes
+dropdown.SetValueWithoutNotify(0);       // select without firing it
+string text = dropdown.SelectedText;     // "" when nothing is selected
+dropdown.Placeholder = "Choose...";      // shown while Value is -1
+```
+
+`Options` is the list itself. If you change it directly, call `dropdown.RefreshShownValue()` afterwards
+so the box shows the new text and refits its width. Changing the options while the list is open
+closes it.
+
+Open and close the list from code with `Open()`, `Close()` and `Toggle()`, and check `IsOpen`.
+
+## The player
+
+| Input | What it does |
+|---|---|
+| Click, or Enter or Space while selected | Open the list. |
+| Mouse over a row | Highlight it. |
+| Up/Down, Page Up/Page Down, Home/End | Move the highlight, scrolling to keep it in view. |
+| A letter | Jump to the next option starting with it. |
+| Click a row, Enter or Space | Pick the highlighted option and close. |
+| Esc, or a click anywhere else | Close without changing anything. |
+| Mouse wheel, scrollbar | Scroll a long list. |
+
+A gamepad works too: the D-pad moves the highlight, South picks and East closes. When the list is
+closed, the arrow keys and D-pad move between dropdowns and other selectable UI through the
+EventSystem, like uGUI's own controls.
+
+The Hand cursor shows over the box and the rows if the scene has [Pixel Cursors](/cursors).
+
+## The list
+
+The list is a child box called **List**, hidden while it's closed. It has its own Canvas with
+**Override Sorting**, so it draws on top of all other UI and isn't cut off by masks around the
+dropdown, such as a scroll view it sits in.
+
+- **Height:** up to **Max Visible Options** rows (default 6). Longer lists scroll in a
+  [PixelScrollView](/scrolling) with a scrollbar, a whole row at a time. If the screen is too short for
+  that many rows, fewer are shown.
+- **Width:** the box's width, or wider if an option needs it, kept on screen.
+- **Position:** below the box, or above it when there isn't room below.
+
+While the list is open, an invisible full-screen **Blocker** stops clicks reaching other UI, and the
+dropdown counts as open modal UI in `PixelModal`, without pausing the game. So code that checks
+`PixelModal.InputBlocked` ignores the clicks and keys meant for the list, and so does other Bitbox UI,
+such as scroll views behind it. The click or key that closes the list is blocked for that frame too.
+Turn off **Block Game Input** if you don't want that.
+
+## Look
+
+The box's colours depend on its state. Set them on the dropdown, not on its `PixelBox`, because the
+dropdown writes them to the box every time the state changes.
+
+| Colours | Used for |
+|---|---|
+| **Normal** | The box at rest. |
+| **Highlighted** | Pointer over the box. |
+| **Pressed** | Mouse button held on it, and while the list is open. |
+| **Selected** | Selected for the keyboard or gamepad (and after a click). |
+| **Disabled** | `interactable` is off. |
+| **Placeholder Color** | The text while nothing is selected. |
+| **Option / Highlight / Highlight Text / Check Color** | The rows, the highlighted row's background and text, and the check mark. |
+
+Each state has a border, fill and text colour; the arrow uses the text colour. To restyle the whole
+dropdown from four colours, use `SetColors`:
+
+```csharp
+// fill, border, text, accent (the highlight, check mark and selected border)
+dropdown.SetColors(new Color32(6, 14, 8, 255), Color.green, Color.green, Color.white);
+```
+
+Style the list's box through `dropdown.ListBox` (border, fill, corners, shadow) and its scrollbar through
+`dropdown.View.Scrollbar`. The options use the box's text font and font scale: set **Font Override** or
+**Font Scale** on the dropdown's **Label**.
+
+| PixelDropdown setting | Default | What it does |
+|---|---|---|
+| **Options** | | The choices, top to bottom. |
+| **Selected Index** | -1 | The selected option. -1 shows the placeholder. |
+| **Placeholder** | Choose... | Text shown while nothing is selected. |
+| **Fit Width** | On | Fit the box to its longest option (and the placeholder) and the arrow. Off uses the RectTransform's width, and text that doesn't fit ends in "...". |
+| **Min Width** | 0 | Narrowest the fitted box gets. |
+| **Padding X** | 4 | Space left of the text and right of the arrow. |
+| **Arrow Gap** | 4 | Space between the text and the arrow. |
+| **Fit Height / Padding Y** | On / 3 | Fit the box's height to the text's capitals plus Padding Y above and below. |
+| **Max Visible Options** | 6 | Most rows shown before the list scrolls. |
+| **Row Height** | 0 | Row height in pixels. 0 is one line of text (12 with m5x7). |
+| **Row Padding** | 2 | Space at both ends of each row. |
+| **List Gap** | -1 | Space between the box and the list. -1 overlaps their borders. |
+| **Show Checkmark** | On | Mark the current choice with a check mark. |
+| **Hover Cursor** | On | Show the Hand cursor over the box and rows. |
+| **Respect Modals** | On | Ignore the player while a dialog or text input is open, unless the dropdown is inside it. |
+| **Block Game Input** | On | Count as open modal UI while the list is open. See above. |
+
+## Notes
+
+- Don't put a dropdown inside a `PixelDialog`: dialogs close on any click. Use a plain `PixelBox` panel.
+- Changing the list's size while it's open, for example with `MaxVisibleOptions`, lays it out again.
+  Otherwise its position is worked out when it opens.
+- Lay out the box with `Place`, like a button, or set **Fit Width** off and size its RectTransform
+  yourself.
+- The **Dropdown** sample has a settings panel whose dropdowns restyle a preview box, a long list of 16
+  colours that scrolls and a language list near the bottom of the screen that opens upward. Import it
+  from *Package Manager > Bitbox UI > Samples*.

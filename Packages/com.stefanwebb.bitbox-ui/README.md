@@ -39,6 +39,8 @@ boxes and pixel cursors.
 - *GameObject > UI > Bitbox UI > Log Box* adds a log of coloured, tagged messages (`PixelLog`).
 - *GameObject > UI > Bitbox UI > Console* adds an in-game developer console (Backquote opens it); add
   commands with `PixelConsole.Register` or `[PixelCommand]`.
+- *GameObject > UI > Bitbox UI > Dropdown* adds a dropdown box (`PixelDropdown`) whose list of options
+  opens on top of other UI and scrolls when it's long.
 - *GameObject > UI > Bitbox UI > Pixel Cursors* adds the pixel cursors (Arrow by default). Add
   **PixelCursorHover** to a UI element to change the cursor while the pointer is over it, e.g. Text on
   an input box. It checks the element's rect by default, so it works on a `PixelBox` with no EventSystem.
@@ -138,6 +140,8 @@ to the top, middle or bottom of the screen.
 - **Layout**: rows and columns with `PixelStack` and `PixelAnchor`: three buttons centred on the
   screen, a menu column, a toolbar with Space Between and a column of rows. Keys 1 to 6 change the
   middle stack live (direction, justify, align, add, remove, fit to content).
+- **Dropdown**: a settings panel whose dropdowns restyle a preview box live, a 16-colour list that
+  scrolls and a language list near the bottom of the screen that opens upward.
 
 ## Fonts
 

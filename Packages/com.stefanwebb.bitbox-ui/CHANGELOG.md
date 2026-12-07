@@ -39,6 +39,13 @@ All notable changes to this package are documented here. The format follows
   built-in `help`, `clear` and `echo`. Coloured `Print`, `PrintWarning` and `PrintError`, and an option to
   mirror Unity's log. New menu item *GameObject > UI > Bitbox UI > Console*, a Console sample and a
   Console docs page. `PixelBoxAnimator.DeactivateWhenHidden` and `PixelModal.OpenCount` are now public.
+- Dropdown: `PixelDropdown`, a Selectable box showing the current choice that opens a list of options
+  (below, or above when there isn't room), drawn on top of other UI. Mouse, keyboard (arrows, Home/End,
+  type a letter to jump) and gamepad; long lists scroll in a `PixelScrollView`; a click outside closes
+  it and doesn't reach the UI underneath; registers with `PixelModal` while open without pausing.
+  `Options`, `Value`, `SelectedText`, `onValueChanged`, a placeholder, per-state colours and
+  `SetColors`. Also `PixelIcon`, a small pixel-drawn arrow or check mark. New menu item *GameObject >
+  UI > Bitbox UI > Dropdown*, a Dropdown sample, and a Dropdown docs page.
 
 ## [1.0.3] - 2026-12-06
 

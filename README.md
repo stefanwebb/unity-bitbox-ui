@@ -29,7 +29,7 @@ git clone https://github.com/stefanwebb/unity-bitbox-ui
 ```
 
 Open the folder in Unity 6, open `Assets/Samples/Bitbox UI/1.0.0/Dialog Demo/Dialog Demo.unity` and
-press Play. The other samples are next to it: Dialog Styles, Text Input, Speech Follow, Layout and Scroll Box.
+press Play. The other samples are next to it: Dialog Styles, Text Input, Speech Follow, Layout, Scroll Box and Dropdown.
 
 ## Use it
 

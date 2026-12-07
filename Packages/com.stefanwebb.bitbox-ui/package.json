@@ -76,6 +76,11 @@
       "displayName": "Console",
       "description": "An in-game developer console that commands bouncing slimes: spawn, color, speed, timescale, pause, kill all, title, plus help, clear and echo. Press ` (left of 1) to open; Enter runs, Up/Down history, Tab completes, Esc closes.",
       "path": "Samples~/Console"
+    },
+    {
+      "displayName": "Dropdown",
+      "description": "A settings panel of dropdowns that restyle a preview box live, a 16-colour list that scrolls and a language list near the bottom that opens upward. Click a dropdown (or select it with the arrow keys and press Enter); in the list use the mouse, Up/Down, Home/End or a letter, Enter or click to pick, Esc to close, the wheel to scroll.",
+      "path": "Samples~/Dropdown"
     }
   ]
 }
