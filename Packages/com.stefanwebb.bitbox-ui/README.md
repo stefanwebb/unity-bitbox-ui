@@ -28,9 +28,15 @@ boxes and pixel cursors.
 - *GameObject > UI > Bitbox UI > Pixel Canvas* adds a pixel canvas (the Pixel Canvas prefab), plus an
   EventSystem if the scene has none. Or drag `Prefabs/Pixel Canvas.prefab` into the scene.
 - *GameObject > UI > Bitbox UI > Pixel Box / Pixel Text / Pixel Text Box (Auto Height)* add elements.
+- *GameObject > UI > Bitbox UI > Row / Column* add a centred `PixelStack` that lines up its children
+  (buttons side by side, menus, toolbars); `PixelAnchor` keeps an element centred or at an edge.
 - *GameObject > UI > Bitbox UI > Dialog / Notice / RPG Text Box* add a ready-made dialog (see Prefabs).
+- *GameObject > UI > Bitbox UI > Button* adds a `PixelButton`: a clickable box with a centred label that
+  sizes itself to the text, with hover, pressed, selected and disabled looks, keyboard and gamepad
+  navigation, and `onClick` / `Clicked`. From code: `PixelButton.Create(parent, "Play", onClick)`.
 - *GameObject > UI > Bitbox UI > Scroll Text Box* adds a scrollable text box with a pixel scrollbar;
   *Scroll View* adds an empty scroll view for your own content.
+- *GameObject > UI > Bitbox UI > Log Box* adds a log of coloured, tagged messages (`PixelLog`).
 - *GameObject > UI > Bitbox UI > Console* adds an in-game developer console (Backquote opens it); add
   commands with `PixelConsole.Register` or `[PixelCommand]`.
 - *GameObject > UI > Bitbox UI > Pixel Cursors* adds the pixel cursors (Arrow by default). Add
@@ -67,9 +73,9 @@ is one simulated pixel, scaled up by a whole number so pixels stay crisp.
   menus) shows up as added objects on the canvas instance; *Apply All* would copy one scene's UI
   into your canvas variant, and so into every scene. Apply only the canvas settings you mean to share.
 - **EventSystem:** Unity's dispatcher for pointer and keyboard events on UI. A scene needs exactly
-  one, so it isn't part of the canvas prefab. In Bitbox UI only `PixelCursorHover` in Pointer Events mode needs it (dialogs
+  one, so it isn't part of the canvas prefab. In Bitbox UI only `PixelButton` and `PixelCursorHover` in Pointer Events mode need it (dialogs
   and text input read the Input System directly). The Pixel Canvas menu item adds one when missing;
-  if you drag the prefab in yourself and use hover cursors, add one with *GameObject > UI > Event System*.
+  if you drag the prefab in yourself and use buttons or hover cursors, add one with *GameObject > UI > Event System*.
 
 ## Prefabs
 
@@ -127,6 +133,11 @@ to the top, middle or bottom of the screen.
   the Console; Esc closes it. Built from `PixelTextInput` and `TypeToOpen`, with no code.
 - **Speech Follow**: LucasArts-style speech that follows a walking character (`PixelFollow`). Click or
   press Enter for the next line; P cycles the follow modes (Pinned, Pin Y, Following, Pin X).
+- **Buttons**: pixel buttons in several styles with hover, pressed and selected looks and a click
+  counter. Use the mouse, or the arrow keys and Enter.
+- **Layout**: rows and columns with `PixelStack` and `PixelAnchor`: three buttons centred on the
+  screen, a menu column, a toolbar with Space Between and a column of rows. Keys 1 to 6 change the
+  middle stack live (direction, justify, align, add, remove, fit to content).
 
 ## Fonts
 

@@ -1,0 +1,18 @@
+{
+    "name": "BitboxUI.Samples.Buttons",
+    "rootNamespace": "BitboxUI.Samples",
+    "references": [
+        "BitboxUI",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
