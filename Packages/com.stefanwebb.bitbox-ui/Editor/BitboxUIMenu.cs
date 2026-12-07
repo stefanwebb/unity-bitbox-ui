@@ -47,6 +47,23 @@ namespace BitboxUI.Editor
             Selection.activeGameObject = text.gameObject;
         }
 
+        /// <summary>Add a PixelButton (built in code by <see cref="PixelButton.Create(RectTransform, string, UnityEngine.Events.UnityAction, string)"/>).</summary>
+        [MenuItem("GameObject/UI/Bitbox UI/Button", false, 2040)]
+        public static void CreateButtonMenu(MenuCommand cmd)
+        {
+            var (_, parent) = ResolveParent(cmd);
+            var button = PixelButton.Create(parent, "Button", BitboxUI.HAlign.Left, BitboxUI.VAlign.Top, 8, 8);
+            GameObjectUtility.EnsureUniqueNameForSibling(button.gameObject);
+            Undo.RegisterCreatedObjectUndo(button.gameObject, "Create Pixel Button");
+            // Buttons get their clicks and keys through the EventSystem.
+            if (Object.FindAnyObjectByType<EventSystem>() == null)
+            {
+                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+                Undo.RegisterCreatedObjectUndo(es, "Create EventSystem");
+            }
+            Selection.activeGameObject = button.gameObject;
+        }
+
         // Dialog prefabs, looked up by GUID so they're found wherever the package is installed.
         const string DialogPrefabGuid = "f44a0a8bee4b24c6a924de889d1e00a7";        // Prefabs/Dialog.prefab
         const string NoticePrefabGuid = "25117054e75f14562918836439ee057e";        // Prefabs/Notice.prefab
