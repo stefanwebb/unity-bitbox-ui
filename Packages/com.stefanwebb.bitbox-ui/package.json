@@ -56,6 +56,11 @@
       "displayName": "Scroll Box",
       "description": "Three scroll text boxes: a quest journal with arrow buttons, a terminal log and a message box that stick to the bottom as lines arrive. Wheel or drag the scrollbars; click a box, then Up/Down, Page Up/Down, Home/End; Space posts a message.",
       "path": "Samples~/Scroll Box"
+    },
+    {
+      "displayName": "Dropdown",
+      "description": "A settings panel of dropdowns that restyle a preview box live, a 16-colour list that scrolls and a language list near the bottom that opens upward. Click a dropdown (or select it with the arrow keys and press Enter); in the list use the mouse, Up/Down, Home/End or a letter, Enter or click to pick, Esc to close, the wheel to scroll.",
+      "path": "Samples~/Dropdown"
     }
   ]
 }

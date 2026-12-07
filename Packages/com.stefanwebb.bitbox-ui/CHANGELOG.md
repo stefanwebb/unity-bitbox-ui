@@ -12,6 +12,13 @@ All notable changes to this package are documented here. The format follows
   (a pixel-drawn track, thumb and optional arrow buttons) and `PixelScrollText` (a scrollable,
   word-wrapped text box with `Append` and `AppendLine`). New menu items *GameObject > UI > Bitbox UI >
   Scroll Text Box* and *Scroll View*, a Scroll Box sample, and a Scrolling docs page.
+- Dropdown: `PixelDropdown`, a Selectable box showing the current choice that opens a list of options
+  (below, or above when there isn't room), drawn on top of other UI. Mouse, keyboard (arrows, Home/End,
+  type a letter to jump) and gamepad; long lists scroll in a `PixelScrollView`; a click outside closes
+  it and doesn't reach the UI underneath; registers with `PixelModal` while open without pausing.
+  `Options`, `Value`, `SelectedText`, `onValueChanged`, a placeholder, per-state colours and
+  `SetColors`. Also `PixelIcon`, a small pixel-drawn arrow or check mark. New menu item *GameObject >
+  UI > Bitbox UI > Dropdown*, a Dropdown sample, and a Dropdown docs page.
 
 ## [1.0.3] - 2026-12-06
 

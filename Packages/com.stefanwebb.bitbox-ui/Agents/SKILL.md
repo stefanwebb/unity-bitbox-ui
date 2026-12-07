@@ -1,6 +1,6 @@
 ---
 name: bitbox-ui
-description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, scrolling text boxes and scroll views, speech that follows characters, text input, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
+description: Use when building or changing pixel-art UI in a Unity project that uses the Bitbox UI package (com.stefanwebb.bitbox-ui, namespace BitboxUI) - Pixel Canvas, dialogs and RPG text boxes, typewriter or streamed text, scrolling text boxes and scroll views, dropdowns, speech that follows characters, text input, pixel fonts or pixel cursors. Covers setup, the API and common mistakes.
 ---
 
 # Bitbox UI
@@ -39,6 +39,8 @@ https://bitbox-ui.mintlify.site/
 | `PixelScrollView` | Vertical scroll container: clipped `Viewport`, `Content` moved by whole pixels. Wheel, keys, Stick To Bottom. |
 | `PixelScrollbar` | The view's pixel-drawn scrollbar: track, thumb, optional arrow buttons. |
 | `PixelScrollText` | Scrollable word-wrapped text box (a `PixelBox` + scroll view + one `PixelText`): `Value`, `Append`, `AppendLine`. |
+| `PixelDropdown` | Dropdown box (a `Selectable` on a `PixelBox`): shows the choice, opens a list of options on top of other UI. `Options`, `Value`, `SelectedText`, `onValueChanged`. |
+| `PixelIcon` | Tiny pixel-drawn arrow or check mark (no glyph needed), centred in its rect. |
 
 ## Prefabs
 
@@ -126,6 +128,35 @@ view.HasFocus = true;                      // Up/Down, PgUp/PgDn, Home/End scrol
 - With a large `CornerRadius`, set `PixelScrollText.ScrollbarInPadding = false` so the bar clears the curve.
 - The mask clips only top and bottom (TMP fades glyphs at clip edges); content isn't clipped at the sides.
 
+## Dropdowns
+
+```csharp
+// Parent (a box's Content, or null for the SafeArea), options, selected index, width (0 = fit the options).
+PixelDropdown dd = PixelDropdown.Create(panel.Content, new[] { "Easy", "Normal", "Hard" }, 1);
+dd.Place(HAlign.Left, VAlign.Top, 72, 8);           // after Create: it's sized to fit, so place it like a button
+dd.onValueChanged.AddListener(i => Debug.Log(dd.SelectedText));
+dd.SetOptions(names); dd.AddOption("More"); dd.ClearOptions();   // these refresh the box
+dd.Value = 2;                       // fires onValueChanged if it changes; SetValueWithoutNotify(i) doesn't
+dd.Placeholder = "Choose...";       // shown while Value == -1
+dd.MaxVisibleOptions = 6;           // longer lists scroll (PixelScrollView)
+dd.SetColors(fill, border, text, accent);   // header states, list, highlight, scrollbar in one call
+dd.Open(); dd.Close(); bool open = dd.IsOpen;
+```
+
+- Clicking the header needs an **EventSystem** (the Pixel Canvas menu item adds one). Keys and the list
+  read the Input System directly.
+- Header colours are per state (`NormalColors`, `HighlightedColors`, `PressedColors` = also while open,
+  `SelectedColors`, `DisabledColors`: border, fill, label). Set them on the dropdown, not on its
+  `PixelBox`, which it overwrites. List box: `dd.ListBox`; rows: `OptionColor`, `HighlightColor`,
+  `HighlightTextColor`, `CheckColor`.
+- Rows use the header `Label`'s font and font scale: set `FontOverride`/`FontScale` on `dd.Label`.
+- After changing `dd.Options` directly, call `dd.RefreshShownValue()`.
+- The list is a child "List" with its own override-sorting Canvas (draws on top, escapes RectMask2D), and
+  a "Blocker" child catches outside clicks. Don't delete or reparent them; they're hidden while closed.
+- While open it registers with `PixelModal` without pausing (`BlockGameInput`), so `PixelModal.InputBlocked`
+  is true and other Bitbox UI ignores input. Don't put a dropdown inside a `PixelDialog` (dialogs close on
+  any click); use a plain `PixelBox` panel.
+
 ## Styling
 
 - **Box:** on `PixelBox`, set `BorderThickness`, `BorderColor`, `Fill`, `FillColor`, `Padding`,
@@ -168,4 +199,4 @@ view.HasFocus = true;                      // Up/Down, PgUp/PgDn, Home/End scrol
 - Opening a Bitbox prefab on its own in Prefab Mode shows it on a plain Canvas, so it looks small and
   unsnapped. Edit it in a scene, on a Pixel Canvas.
 - Samples import into `Assets/Samples/Bitbox UI/<version>/` from *Package Manager > Bitbox UI > Samples*:
-  Dialog Demo, Dialog Styles, Text Input, Speech Follow and Scroll Box.
+  Dialog Demo, Dialog Styles, Text Input, Speech Follow, Scroll Box and Dropdown.
